@@ -1,0 +1,119 @@
+[
+  {
+    "id": "dieu-phoi",
+    "name": "Minh",
+    "role": "Điều phối",
+    "coordinator": true,
+    "look": {
+      "shirt": "#8a5cc7",
+      "hair": "#2b1d14",
+      "skin": "#f1c9a0",
+      "pants": "#2f2a3a",
+      "acc": "tie"
+    },
+    "keywords": []
+  },
+  {
+    "id": "tai-chinh",
+    "name": "Ngân",
+    "role": "Tài chính",
+    "slot": 0,
+    "description": "Chi tiêu, ngân sách, tiết kiệm, báo cáo thu chi",
+    "look": {
+      "shirt": "#3f9e5c",
+      "hair": "#5a3418",
+      "skin": "#f3cfa8",
+      "pants": "#2d3a33",
+      "acc": "bun"
+    },
+    "keywords": [
+      "tien",
+      "chi tieu",
+      "ngan sach",
+      "tai chinh",
+      "luong",
+      "hoa don",
+      "tiet kiem",
+      "thu nhap",
+      "chi phi",
+      "thue"
+    ]
+  },
+  {
+    "id": "marketing",
+    "name": "Mai",
+    "role": "Social Marketing",
+    "slot": 1,
+    "description": "Bài đăng mạng xã hội, caption, lịch đăng, ý tưởng nội dung",
+    "look": {
+      "shirt": "#e0608a",
+      "hair": "#c9772a",
+      "skin": "#f6d3b0",
+      "pants": "#3a2a3a",
+      "acc": "long"
+    },
+    "keywords": [
+      "facebook",
+      "tiktok",
+      "instagram",
+      "bai dang",
+      "dang bai",
+      "post",
+      "caption",
+      "marketing",
+      "quang cao",
+      "social",
+      "content",
+      "fanpage",
+      "video"
+    ]
+  },
+  {
+    "id": "hoc-tap",
+    "name": "Khoa",
+    "role": "Học tập",
+    "slot": 2,
+    "description": "Lộ trình học, tóm tắt, flashcard, ôn tập",
+    "look": {
+      "shirt": "#4a7fd1",
+      "hair": "#1f1a17",
+      "skin": "#eec39a",
+      "pants": "#26304a",
+      "acc": "glasses"
+    },
+    "keywords": [
+      "hoc",
+      "sach",
+      "khoa hoc",
+      "on tap",
+      "kien thuc",
+      "tom tat",
+      "flashcard",
+      "bai giang",
+      "tieng anh"
+    ]
+  },
+  {
+    "id": "tin-tuc",
+    "name": "Tín",
+    "role": "Tin tức",
+    "slot": 3,
+    "description": "Tìm, lọc và tóm tắt tin tức theo chủ đề",
+    "look": {
+      "shirt": "#e48a3a",
+      "hair": "#3a2a20",
+      "skin": "#e9bd94",
+      "pants": "#3a2f26",
+      "acc": "cap"
+    },
+    "keywords": [
+      "tin",
+      "tin tuc",
+      "cap nhat",
+      "thoi su",
+      "bao chi",
+      "xu huong",
+      "su kien"
+    ]
+  }
+]

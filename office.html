@@ -1,0 +1,609 @@
+<title>Văn phòng Agent Co.</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* Layout: pixel office stage on the left with the task bar under it; agent dossier + company log on the right; stacks on phones.
+   Single deliberate look: dusk-plum UI frame around a warm wooden office. */
+:root{
+  --bg:#26202e; --panel:#322a3c; --panel-2:#3c3248; --line:#54476a; --ink:#17121d;
+  --fg:#f4ebdc; --muted:#b8a9b9; --accent:#f2b544; --accent-ink:#2a1d08;
+  --st-work:#f2b544; --st-meet:#c79cff; --st-walk:#7cc4ff; --st-idle:#8d8296;
+  --display:"Pixelify Sans","Courier New",monospace;
+  --body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme: dark;
+}
+html,body{background:var(--bg)}
+body{color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5}
+.wrap{max-width:1200px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.brand h1{font-family:var(--display);font-weight:700;font-size:34px;line-height:1;margin:0;letter-spacing:.04em;color:var(--accent);text-shadow:3px 3px 0 var(--ink)}
+.brand p{margin:6px 0 0;color:var(--muted)}
+.kpis{display:flex;gap:8px;flex-wrap:wrap}
+.kpi{background:var(--panel);border:2px solid var(--line);padding:6px 12px;display:flex;gap:8px;align-items:baseline;box-shadow:0 3px 0 var(--ink)}
+.kpi b{font-family:var(--display);font-size:20px;color:var(--fg);font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:12px}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.left{display:grid;gap:12px;min-width:0}
+
+.stage{position:relative;border:4px solid var(--ink);box-shadow:0 0 0 2px var(--line),0 8px 0 var(--ink);overflow:hidden;background:#000}
+#game{display:block;width:100%;height:auto;aspect-ratio:320/200;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
+.overlay{position:absolute;inset:0;pointer-events:none}
+.bubble{position:absolute;transform:translate(-50%,-100%);background:#fffaf0;color:#2a2230;border:2px solid #2a2230;padding:2px 8px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:2px 2px 0 rgba(0,0,0,.35);line-height:1.4}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#2a2230;border-bottom:0}
+@media (max-width:600px){.bubble{font-size:10px;padding:1px 5px}}
+.hint{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--muted);font-size:12px}
+.demo{color:var(--accent)}
+
+form.cmd{display:flex;gap:8px;flex-wrap:wrap}
+form.cmd input{flex:1 1 240px;min-width:0;background:var(--panel);border:2px solid var(--line);color:var(--fg);font:inherit;padding:10px 12px;outline:none}
+form.cmd input:focus{border-color:var(--accent)}
+form.cmd button{background:var(--accent);color:var(--accent-ink);border:2px solid var(--ink);font-family:var(--display);font-weight:700;font-size:16px;padding:8px 18px;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+form.cmd button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:transparent;border:1px dashed var(--line);color:var(--muted);font:inherit;font-size:12px;padding:4px 10px;cursor:pointer}
+.chip:hover{color:var(--fg);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+aside{display:grid;gap:12px;min-width:0}
+.roster{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.roster button{background:var(--panel);border:2px solid var(--line);color:var(--muted);font:inherit;font-size:12px;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.roster button[aria-selected="true"]{border-color:var(--accent);color:var(--fg);background:var(--panel-2)}
+.roster .dot{width:10px;height:10px;border:2px solid var(--ink)}
+.card{background:var(--panel);border:2px solid var(--line);box-shadow:0 4px 0 var(--ink);padding:14px;display:grid;gap:14px}
+.who{display:flex;gap:12px;align-items:center}
+#portrait{width:48px;height:64px;image-rendering:pixelated;background:var(--panel-2);border:2px solid var(--ink);padding:4px;box-sizing:content-box;flex:none}
+.who h2{margin:0;font-size:18px;line-height:1.2}
+.who p{margin:2px 0 6px;color:var(--muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 8px;border:1px solid currentColor}
+.pill::before{content:"";width:6px;height:6px;background:currentColor}
+.block h3,.card>h3{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.block p{margin:0 0 8px}
+.bar{height:10px;background:var(--ink);border:2px solid var(--ink)}
+.bar i{display:block;height:100%;width:0;background:var(--st-work);transition:width .2s linear}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--accent);word-break:break-all}
+.files{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.files li{display:flex;gap:8px;align-items:center;font-size:13px;background:var(--panel-2);padding:4px 8px}
+.files li::before{content:"";width:8px;height:10px;background:var(--fg);opacity:.7;clip-path:polygon(0 0,65% 0,100% 30%,100% 100%,0 100%);flex:none}
+.stats{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.stats b{color:var(--fg);font-variant-numeric:tabular-nums}
+#log{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:280px;overflow:auto}
+#log li{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:start;font-size:13px}
+#log .d{width:8px;height:8px;margin-top:6px;border:1px solid var(--ink)}
+#log time{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;margin-top:2px}
+#log .ex{color:var(--muted);font-size:11px}
+
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+.how div{border-top:3px solid var(--line);padding-top:10px;min-width:0}
+.how h3{margin:0 0 4px;font-size:15px}
+.how p{margin:0;color:var(--muted);font-size:13px}
+.how-title{font-family:var(--display);font-size:18px;margin:8px 0 0;color:var(--fg)}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>AGENT CO.</h1>
+      <p>Công ty cá nhân · 5 nhân viên AI · chạy chung 1 tài khoản Claude</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b id="kBusy">0/5</b><span>đang làm việc</span></div>
+      <div class="kpi"><b id="kDone">0</b><span>việc đã xong</span></div>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="stage">
+        <canvas id="game" width="320" height="200" aria-label="Văn phòng pixel với 5 nhân viên AI"></canvas>
+        <div class="overlay" id="overlay"></div>
+      </div>
+      <div class="hint"><span>Bấm vào một nhân viên để xem hồ sơ của họ.</span><span class="demo">Bản mô phỏng: chưa nối với Claude thật</span></div>
+      <form class="cmd" id="cmd" autocomplete="off">
+        <input id="task" type="text" placeholder="Giao việc cho công ty, ví dụ: Ghi chi tiêu 250k ăn trưa" aria-label="Nội dung công việc">
+        <button type="submit">Giao việc</button>
+      </form>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <aside>
+      <div class="roster" id="roster" role="tablist" aria-label="Nhân viên"></div>
+      <section class="card" aria-live="polite">
+        <div class="who">
+          <canvas id="portrait" width="12" height="16"></canvas>
+          <div>
+            <h2 id="cName"></h2>
+            <p id="cRole"></p>
+            <span class="pill" id="cStatus"></span>
+          </div>
+        </div>
+        <div class="block">
+          <h3>Việc hiện tại</h3>
+          <p id="cTask"></p>
+          <div class="bar"><i id="cBar"></i></div>
+        </div>
+        <div class="block">
+          <h3>Kho kiến thức riêng</h3>
+          <code id="cFolder"></code>
+          <ul class="files" id="cFiles"></ul>
+        </div>
+        <div class="stats"><span>Việc đã xong: <b id="cDone">0</b></span><span id="cNote"></span></div>
+      </section>
+      <section class="card">
+        <h3>Nhật ký công ty</h3>
+        <ol id="log"></ol>
+      </section>
+    </aside>
+  </div>
+
+  <h2 class="how-title">Khi chạy thật với Claude</h2>
+  <section class="how">
+    <div><h3>Mỗi nhân viên là 1 subagent</h3><p>Một file như <code>.claude/agents/tai-chinh.md</code> mô tả vai trò, cách nói chuyện và công cụ được phép dùng.</p></div>
+    <div><h3>Mỗi người một kho kiến thức</h3><p>Thư mục <code>agents/tai-chinh/knowledge/</code> chứa tài liệu bạn đưa vào. Chỉ nhân viên đó được dặn đọc thư mục của mình.</p></div>
+    <div><h3>Làm song song, chung hạn mức</h3><p>Nhiều subagent hoặc session Claude Code chạy cùng lúc trên 1 tài khoản. Tất cả dùng chung giới hạn sử dụng của gói.</p></div>
+  </section>
+</div>
+
+<script>
+(() => {
+const W = 320, H = 200, AISLE = 112, SPEED = 44;
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+const COFFEE = {x:12, y:116, f:'up', line:'Cà phê đã!'};
+const WATER  = {x:308, y:116, f:'up', line:'Uống nước chút'};
+
+const AGENTS = [
+  {id:'ceo', name:'Minh', role:'Điều phối (CEO)', shirt:'#8a5cc7', hair:'#2b1d14', skin:'#f1c9a0', pants:'#2f2a3a', acc:'tie',
+   seat:{x:160,y:66}, face:'up', row:'top', desk:{x:132,y:40,w:56}, screen:'ceo',
+   folder:'agents/ceo/knowledge/', files:['muc-tieu-cong-ty.md','quy-trinh-giao-viec.md','danh-ba-nhan-vien.md'],
+   lines:['Mọi người ổn chứ?','Đang xem lại mục tiêu tuần','Họp 9h sáng mai nhé'],
+   errands:[COFFEE, WATER]},
+  {id:'finance', name:'Ngân', role:'Tài chính', shirt:'#3f9e5c', hair:'#5a3418', skin:'#f3cfa8', pants:'#2d3a33', acc:'bun',
+   seat:{x:58,y:90}, face:'up', row:'top', desk:{x:30,y:62,w:56}, screen:'finance',
+   folder:'agents/tai-chinh/knowledge/', files:['ngan-sach-2026.xlsx','chi-tieu-thang-11.csv','nguyen-tac-tiet-kiem.md'],
+   lines:['Chi tiêu tháng này +4%','Đang đối soát hoá đơn','Quỹ dự phòng đạt 62%'],
+   errands:[COFFEE, {x:98,y:92,f:'up',line:'Lấy sổ thu chi'}],
+   result:t=>`Đã ghi “${t}” vào sổ thu chi và cập nhật báo cáo tháng.`},
+  {id:'marketing', name:'Mai', role:'Social Marketing', shirt:'#e0608a', hair:'#c9772a', skin:'#f6d3b0', pants:'#3a2a3a', acc:'long',
+   seat:{x:262,y:90}, face:'up', row:'top', desk:{x:234,y:62,w:56}, screen:'marketing',
+   folder:'agents/marketing/knowledge/', files:['brand-voice.md','lich-dang-bai-thang-12.md','insight-khach-hang.md'],
+   lines:['Bài mới được 1,2k thích!','Đang viết caption','Trend tuần này: video ngắn'],
+   errands:[WATER, {x:222,y:92,f:'up',line:'Tìm ảnh cũ trong kho'}],
+   result:t=>`Đã soạn 3 caption nháp cho “${t}”, chờ bạn duyệt.`},
+  {id:'learning', name:'Khoa', role:'Học tập', shirt:'#4a7fd1', hair:'#1f1a17', skin:'#eec39a', pants:'#26304a', acc:'glasses',
+   seat:{x:58,y:152}, face:'down', row:'bottom', desk:{x:30,y:150,w:56}, screen:'learning',
+   folder:'agents/hoc-tap/knowledge/', files:['lo-trinh-hoc-ai.md','ghi-chu-sach.md','flashcards.csv'],
+   lines:['Ôn 20 flashcard xong','Tóm tắt chương 3 rồi','Mai học tiếp phần 4'],
+   errands:[COFFEE, {x:24,y:146,f:'left',line:'Tìm sách tham khảo'}],
+   result:t=>`Đã làm bản tóm tắt 1 trang và 10 flashcard cho “${t}”.`},
+  {id:'news', name:'Tín', role:'Cập nhật tin tức', shirt:'#e48a3a', hair:'#3a2a20', skin:'#e9bd94', pants:'#3a2f26', acc:'cap',
+   seat:{x:262,y:152}, face:'down', row:'bottom', desk:{x:234,y:150,w:56}, screen:'news',
+   folder:'agents/tin-tuc/knowledge/', files:['nguon-tin-tin-cay.md','chu-de-theo-doi.md','ban-tin-sang.md'],
+   lines:['Có 3 tin mới về AI','Đang lọc tin trùng','Bản tin sáng đã gửi'],
+   errands:[WATER, {x:294,y:146,f:'right',line:'Xem bản tin trực tiếp'}],
+   result:t=>`Đã gom 5 tin liên quan “${t}” từ nguồn tin cậy.`},
+];
+const byId = Object.fromEntries(AGENTS.map(a => [a.id, a]));
+AGENTS.forEach(a => Object.assign(a, {x:a.seat.x, y:a.seat.y, facing:a.face, path:[], walking:false, animT:0, step:0,
+  busy:false, pending:0, q:Promise.resolve(), task:null, mode:null, done:0, bubble:'', bubbleUntil:0}));
+
+const KW = {
+  finance:['tien','chi tieu','ngan sach','tai chinh','luong','hoa don','tiet kiem','thu nhap','chi phi','thue','gia'],
+  marketing:['facebook','tiktok','instagram','bai dang','dang bai','post','caption','marketing','quang cao','social','content','fanpage','video','trend'],
+  learning:['hoc','sach','khoa hoc','on tap','kien thuc','tom tat','flashcard','bai giang','tieng anh'],
+  news:['tin','tin tuc','cap nhat','thoi su','bao chi','xu huong','trend','su kien']
+};
+const strip = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ');
+function classify(text){
+  const s = ' ' + strip(text) + ' ';
+  return Object.keys(KW).filter(id => KW[id].some(k => s.includes(' ' + k + ' '))).map(id => byId[id]);
+}
+
+/* ---------- helpers ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rand = (a,b) => a + Math.random()*(b-a);
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const short = s => s.length > 26 ? s.slice(0,25) + '…' : s;
+function say(a, text, ms=3000){ a.bubble = text; a.bubbleUntil = performance.now() + ms; }
+
+function route(a, pt){
+  let pts = [{x:a.x,y:AISLE},{x:pt.x,y:AISLE},{x:pt.x,y:pt.y}];
+  const out = []; let px = a.x, py = a.y;
+  for (const p of pts){ if (Math.hypot(p.x-px,p.y-py) > .5){ out.push(p); px=p.x; py=p.y; } }
+  return out;
+}
+function walkTo(a, pt, face){
+  if (a.onArrive){ const r = a.onArrive; a.onArrive = null; r(false); }
+  a.path = route(a, pt); a.arriveFacing = face || pt.f;
+  if (!a.path.length){ if (a.arriveFacing) a.facing = a.arriveFacing; return Promise.resolve(true); }
+  a.walking = true;
+  return new Promise(res => a.onArrive = res);
+}
+const goSeat = a => walkTo(a, a.seat, a.face);
+const visitSpot = t => t.row === 'top' ? {x:t.seat.x+16, y:t.seat.y+2, f:'left'} : {x:t.seat.x+(t.id==='news'?-18:18), y:t.seat.y-6, f:t.id==='news'?'right':'left'};
+const MEET = [{x:160,y:120},{x:126,y:126},{x:146,y:121},{x:174,y:121},{x:194,y:126}];
+
+/* ---------- log ---------- */
+const logEl = document.getElementById('log');
+let doneTotal = 0;
+function log(who, text, opts={}){
+  const li = document.createElement('li');
+  const d = document.createElement('span'); d.className = 'd'; d.style.background = opts.color || (byId[who] ? byId[who].shirt : '#f2b544');
+  const body = document.createElement('div');
+  const b = document.createElement('b'); b.textContent = (byId[who] ? byId[who].name : who) + ': ';
+  body.append(b, document.createTextNode(text));
+  if (opts.example){ const ex = document.createElement('div'); ex.className='ex'; ex.textContent='Ví dụ mẫu'; body.append(ex); }
+  const tm = document.createElement('time');
+  const now = new Date(); tm.textContent = opts.time || now.toTimeString().slice(0,5);
+  li.append(d, body, tm);
+  logEl.prepend(li);
+  while (logEl.children.length > 40) logEl.lastChild.remove();
+}
+
+/* ---------- work ---------- */
+async function doTask(a, text){
+  await goSeat(a);
+  a.mode = 'work';
+  a.task = {text, p:0};
+  say(a, 'Bắt đầu: ' + short(text), 2600);
+  const dur = rand(7000, 11000), t0 = performance.now();
+  while (true){
+    const p = (performance.now() - t0) / dur;
+    a.task.p = Math.min(1, p);
+    if (p >= 1) break;
+    await sleep(120);
+  }
+  a.task = null; a.mode = null; a.done++; doneTotal++;
+  say(a, 'Xong rồi!', 2600);
+  log(a.id, a.result ? a.result(text) : `Đã xử lý “${text}”.`);
+}
+function assign(a, text){
+  a.pending++; a.busy = true;
+  a.q = a.q.then(() => doTask(a, text)).finally(() => { a.pending--; if (!a.pending) a.busy = false; });
+}
+
+let dispatchQ = Promise.resolve();
+async function dispatch(text){
+  const ceo = byId.ceo, targets = classify(text);
+  ceo.busy = true; ceo.mode = 'dispatch';
+  say(ceo, 'Đã nhận! Để mình chia việc.', 2400);
+  await sleep(1300);
+  if (!targets.length){
+    ceo.mode = null; ceo.busy = false;
+    say(ceo, 'Việc này mình tự lo nhé.', 2400);
+    log('ceo', `Chưa có phòng nào phụ trách “${text}”. Mình tự xử lý và báo lại bạn.`);
+    assign(ceo, text);
+    return;
+  }
+  if (targets.length === 1){
+    const t = targets[0];
+    t.busy = true;
+    goSeat(t);
+    log('ceo', `Chuyển “${text}” cho ${t.name} (${t.role}).`);
+    await walkTo(ceo, visitSpot(t));
+    say(ceo, `${t.name} ơi, có việc mới!`, 2000);
+    await sleep(1500);
+    say(t, pick(['Ok, làm ngay!','Nhận việc!','Để em lo!']), 1800);
+    await sleep(900);
+    assign(t, text);
+    await goSeat(ceo);
+  } else {
+    targets.forEach(t => { t.busy = true; t.mode = 'meet'; });
+    ceo.mode = 'meet';
+    log('ceo', `“${text}” cần ${targets.map(t=>t.name).join(' + ')}. Gọi họp nhanh.`);
+    say(ceo, 'Họp nhanh 1 phút!', 2200);
+    await Promise.all([ceo, ...targets].map((a,i) => walkTo(a, MEET[i], 'down')));
+    say(ceo, 'Việc này cần cả nhóm.', 2200); await sleep(1800);
+    for (const t of targets){ say(t, `Phần ${t.role.toLowerCase()} để em!`, 2200); await sleep(1100); }
+    await sleep(900);
+    targets.forEach(t => { t.mode = null; assign(t, text); });
+    await goSeat(ceo);
+  }
+  ceo.mode = null; ceo.busy = ceo.pending > 0;
+}
+function submitTask(text){
+  text = text.trim(); if (!text) return;
+  log('Bạn', `Giao cho công ty: “${text}”`, {color:'#f4ebdc'});
+  dispatchQ = dispatchQ.then(() => dispatch(text)).catch(() => {});
+}
+
+async function idleLoop(a){
+  await sleep(rand(2500, 7000));
+  while (true){
+    await sleep(rand(5000, 12000));
+    if (a.busy) continue;
+    if (Math.random() < .55){ say(a, pick(a.lines), 3000); continue; }
+    const e = pick(a.errands);
+    const ok = await walkTo(a, e);
+    if (!ok || a.busy) continue;
+    say(a, e.line, 2400);
+    await sleep(rand(2600, 4200));
+    if (a.busy) continue;
+    await goSeat(a);
+  }
+}
+
+/* ---------- drawing ---------- */
+function R(c, x, y, w, h, col){ c.fillStyle = col; c.fillRect(x|0, y|0, w, h); }
+
+function drawSprite(c, cx, fy, a, facing, step, walking){
+  const x = (cx|0) - 4, y = (fy|0) - 14;
+  const P = (dx,dy,w,h,col) => R(c, x+dx, y+dy, w, h, col);
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x+1, (fy|0)-1, 6, 2);
+  const l1 = walking && step ? -1 : 0, l2 = walking && !step ? -1 : 0;
+  P(2,11+l1,2,3,a.pants); P(4,11+l2,2,3,a.pants);
+  P(2,13+l1,2,1,'#1d1820'); P(4,13+l2,2,1,'#1d1820');
+  P(1,6,6,5,a.shirt);
+  const sw = walking ? (step ? 1 : -1) : 0;
+  P(0,7+(sw>0?0:0),1,4,a.shirt); P(7,7,1,4,a.shirt);
+  P(0,10+(sw>0?-1:0),1,1,a.skin); P(7,10+(sw<0?-1:0),1,1,a.skin);
+  P(1,1,6,5,a.skin);
+  if (facing === 'up'){
+    P(1,0,6,5,a.hair);
+    if (a.acc === 'long') P(1,5,6,2,a.hair);
+    if (a.acc === 'bun') P(3,-1,2,2,a.hair);
+  } else {
+    P(1,0,6,2,a.hair);
+    if (facing === 'down'){ P(1,2,1,1,a.hair); P(6,2,1,1,a.hair);
+      P(2,3,1,1,'#2a1d18'); P(5,3,1,1,'#2a1d18'); P(3,5,2,1,'#c98a6c'); P(3,6,2,1,'#ffffff'); }
+    if (facing === 'left'){ P(4,2,3,2,a.hair); P(2,3,1,1,'#2a1d18'); }
+    if (facing === 'right'){ P(1,2,3,2,a.hair); P(5,3,1,1,'#2a1d18'); }
+    if (a.acc === 'long'){ P(0,1,1,6,a.hair); P(7,1,1,6,a.hair); }
+    if (a.acc === 'bun') P(3,-1,2,2,a.hair);
+    if (a.acc === 'glasses' && facing === 'down') P(2,3,4,1,'#1b1b22');
+    if (a.acc === 'tie' && facing === 'down') P(3,7,2,3,'#d0443c');
+  }
+  if (a.acc === 'cap'){ P(1,0,6,2,'#2f6fb0'); if (facing==='down') P(1,2,6,1,'#2f6fb0'); if (facing==='left') P(0,1,2,1,'#2f6fb0'); if (facing==='right') P(6,1,2,1,'#2f6fb0'); }
+}
+
+function monitor(c, x, y){ R(c,x,y,18,12,'#2b2e38'); R(c,x+1,y+1,16,1,'#3d4150'); R(c,x+7,y+12,4,2,'#2b2e38'); R(c,x+5,y+14,8,1,'#2b2e38'); }
+function desk(c, d, row){
+  const {x,y,w} = d;
+  R(c,x+1,y+16,2,4,'#6e4c2c'); R(c,x+w-3,y+16,2,4,'#6e4c2c');
+  R(c,x,y,w,12,'#d6b07c'); R(c,x,y,w,1,'#ecc996'); R(c,x,y+12,w,4,'#9a6e42'); R(c,x,y+12,w,1,'#7d5633');
+}
+function chair(c, x, y, row){
+  if (row === 'top'){ R(c,x-5,y-5,10,5,'#3a3d4a'); R(c,x-1,y,2,3,'#2a2c35'); }
+  else { R(c,x-5,y-17,10,9,'#3a3d4a'); R(c,x-5,y-17,10,1,'#4c5060'); R(c,x-5,y-8,10,3,'#2f323d'); }
+}
+function plant(c, x, y){ R(c,x,y+6,8,6,'#b0603a'); R(c,x,y+6,8,1,'#c8774c'); R(c,x+1,y,6,7,'#3f8f4a'); R(c,x-1,y+2,4,4,'#4fa65a'); R(c,x+5,y+1,4,4,'#357a40'); R(c,x+2,y-2,3,3,'#5bb866'); }
+
+// static background
+const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+(function(){
+  const c = bg.getContext('2d');
+  // floor
+  R(c,0,0,W,H,'#b9794a');
+  for (let r=0, y=27; y<H; y+=8, r++){
+    R(c,0,y,W,1,'#a56a3f');
+    for (let x=(r%2)*16; x<W; x+=32) R(c,x,y,1,8,'#a56a3f');
+  }
+  // wall
+  R(c,0,0,W,24,'#e8dccb'); R(c,0,0,W,2,'#d8c8b2'); R(c,0,24,W,3,'#7a5236');
+  for (const wx of [14,54,236,276]){ R(c,wx,4,30,15,'#ffffff'); R(c,wx+2,6,12,11,'#8cc8e8'); R(c,wx+16,6,12,11,'#8cc8e8'); R(c,wx+3,7,3,3,'#c6e6f6'); R(c,wx+17,7,3,3,'#c6e6f6'); }
+  // whiteboard
+  R(c,124,4,72,18,'#c9ced6'); R(c,126,5,68,15,'#fbfbfd');
+  R(c,130,8,24,1,'#d04848'); R(c,130,11,34,1,'#3b6fcf'); R(c,130,14,18,1,'#2f9a52');
+  for (let i=0;i<5;i++) R(c,170+i*4,17-i*2,3,i*2+2,['#8a5cc7','#3f9e5c','#e0608a','#4a7fd1','#e48a3a'][i]);
+  // clock
+  R(c,104,7,9,9,'#2a2230'); R(c,105,8,7,7,'#fbfbfd'); R(c,108,9,1,3,'#2a2230'); R(c,108,11,3,1,'#2a2230');
+  // rugs
+  R(c,112,30,96,44,'#8c3b3b'); R(c,114,32,92,40,'#a34a4a'); R(c,116,34,88,36,'#8c3b3b');
+  R(c,116,114,88,46,'#3d6f74'); R(c,118,116,84,42,'#4a8187');
+  // vending machine
+  R(c,2,80,17,30,'#c63b3b'); R(c,2,80,17,2,'#e05555'); R(c,4,84,10,16,'#cfe7f0');
+  for (let r=0;r<3;r++) for (let i=0;i<3;i++) R(c,5+i*3,86+r*5,2,3,['#f2b544','#3f9e5c','#4a7fd1'][(r+i)%3]);
+  R(c,15,86,2,6,'#2a2230'); R(c,4,102,10,4,'#2a2230'); R(c,2,108,17,2,'#8d2828');
+  // water cooler
+  R(c,304,82,12,10,'#8fd0f0'); R(c,305,83,3,6,'#c8ecfa'); R(c,303,92,14,18,'#e6e7ee'); R(c,303,108,14,2,'#b8bac6'); R(c,308,96,4,2,'#3b6fcf');
+  // bookshelf (learning)
+  R(c,2,122,17,56,'#6b4428'); R(c,2,122,17,2,'#85583a');
+  const bookCols=['#d04848','#3b6fcf','#2f9a52','#f2b544','#8a5cc7','#e48a3a'];
+  for (let s=0;s<4;s++){ R(c,3,127+s*13,15,1,'#4a2e1a'); for (let i=0;i<5;i++) R(c,4+i*3,128+s*13,2,9-(i%2),bookCols[(s+i)%6]); }
+  // TV unit (news)
+  R(c,300,150,18,26,'#4a3a2e'); R(c,300,150,18,1,'#5e4a3b'); R(c,302,160,14,1,'#3a2c22');
+  R(c,299,126,20,22,'#18181e'); R(c,308,148,2,2,'#18181e');
+  // cabinets
+  for (const [cx,col] of [[92,'#3f9e5c'],[216,'#e0608a']]){ R(c,cx,52,12,26,'#d8d2c4'); R(c,cx,52,12,1,'#ece7dc'); for(let i=0;i<3;i++){ R(c,cx+1,56+i*7,10,1,'#b8b0a0'); R(c,cx+5,58+i*7,2,1,'#8a8272'); } R(c,cx+2,53,8,2,col); }
+  // plants
+  plant(c,118,36); plant(c,196,36); plant(c,4,62); plant(c,306,62); plant(c,108,184); plant(c,206,184);
+  // CEO desk
+  const ceo = byId.ceo;
+  desk(c, ceo.desk); monitor(c, ceo.seat.x-9, ceo.desk.y-8);
+  R(c,ceo.seat.x-6,ceo.desk.y+7,12,3,'#e9e9ef'); R(c,ceo.desk.x+4,ceo.desk.y+3,10,6,'#ffffff'); R(c,ceo.desk.x+5,ceo.desk.y+4,8,1,'#b9bdc8');
+  R(c,ceo.desk.x+42,ceo.desk.y+6,9,3,'#f2b544'); R(c,ceo.desk.x+44,ceo.desk.y+4,3,3,'#8a5cc7');
+  chair(c, ceo.seat.x, ceo.seat.y+1, 'top');
+  // top-row desks
+  for (const id of ['finance','marketing']){
+    const a = byId[id];
+    desk(c, a.desk); monitor(c, a.seat.x-9, a.desk.y-8);
+    R(c,a.seat.x-6,a.desk.y+7,12,3,'#e9e9ef'); R(c,a.desk.x+w(a)-10,a.desk.y+4,3,4,a.shirt); R(c,a.desk.x+3,a.desk.y+3,8,6,'#fbfbfd');
+    chair(c, a.seat.x, a.seat.y+1, 'top');
+  }
+  // bottom-row chairs (behind character)
+  for (const id of ['learning','news']){ const a = byId[id]; chair(c, a.seat.x, a.seat.y, 'bottom'); }
+  function w(a){ return a.desk.w; }
+})();
+
+// front layer (drawn over characters)
+const fg = document.createElement('canvas'); fg.width = W; fg.height = H;
+(function(){
+  const c = fg.getContext('2d');
+  // meeting table
+  R(c,134,128,52,14,'#e8dcc4'); R(c,134,128,52,1,'#f6eedc'); R(c,134,142,52,5,'#b9a888'); R(c,136,147,2,4,'#8a7a5e'); R(c,182,147,2,4,'#8a7a5e');
+  R(c,140,131,10,6,'#fbfbfd'); R(c,156,130,12,7,'#2b2e38'); R(c,157,131,10,4,'#7cc4ff'); R(c,174,132,4,4,'#d04848');
+  for (const id of ['learning','news']){
+    const a = byId[id];
+    desk(c, a.desk);
+    const mx = id === 'learning' ? a.desk.x+3 : a.desk.x+a.desk.w-21;
+    monitor(c, mx, a.desk.y-8);
+    R(c,a.seat.x-6,a.desk.y+3,12,3,'#e9e9ef');
+    R(c, id==='learning' ? a.desk.x+44 : a.desk.x+4, a.desk.y+3, 8, 6, id==='learning' ? '#3b6fcf' : '#fbfbfd');
+  }
+})();
+function monPos(a){
+  if (a.row === 'top') return {x:a.seat.x-9+2, y:a.desk.y-8+2};
+  const mx = a.id === 'learning' ? a.desk.x+3 : a.desk.x+a.desk.w-21;
+  return {x:mx+2, y:a.desk.y-8+2};
+}
+
+function screen(c, a, t){
+  const {x,y} = monPos(a), on = a.mode === 'work' || a.id === 'ceo' || Math.sin(t*0.7 + a.seat.x) > -0.6;
+  const k = a.screen;
+  const BG = {ceo:'#3b2a5c', finance:'#123b24', marketing:'#4a1a33', learning:'#14284d', news:'#1b1b22'}[k];
+  R(c,x,y,14,8, on ? BG : '#0e0f14');
+  if (!on) return;
+  const fast = a.mode === 'work' ? 3 : 1;
+  if (k === 'ceo'){
+    AGENTS.slice(1).forEach((b,i) => { const lit = b.busy && Math.floor(t*3+i)%2===0; R(c,x+1+i*3+ (i>1?1:0),y+2,2,4, lit ? b.shirt : '#5a4a7a'); });
+  } else if (k === 'finance'){
+    for (let i=0;i<14;i++){ const h = 3 + Math.round(2.4*Math.sin(i*.8 + t*fast) + i*.12); R(c,x+i,y+8-h,1,1,'#5ef08a'); }
+  } else if (k === 'marketing'){
+    const pulse = Math.floor(t*fast*2)%2;
+    const hp = ['.X.X.','XXXXX','.XXX.','..X..'];
+    hp.forEach((row,r) => [...row].forEach((ch,i) => { if (ch==='X') R(c,x+2+i,y+2+r,1,1, pulse ? '#ff7aa8' : '#ff4d88'); }));
+    R(c,x+9,y+5,1,2,'#ffb3cc'); R(c,x+11,y+3,1,4,'#ffb3cc');
+  } else if (k === 'learning'){
+    const off = Math.floor(t*fast*2) % 4;
+    for (let r=0;r<4;r++){ const w = [10,7,12,5,9,11][(r+off)%6]; R(c,x+1,y+1+r*2,w,1,'#9cc2ff'); }
+  } else if (k === 'news'){
+    R(c,x+1,y+1,9,1,'#e8e8f0'); R(c,x+1,y+3,6,1,'#9a9aa8');
+    R(c,x,y+6,14,2,'#e04848');
+    const o = Math.floor(t*fast*6) % 14; R(c,x+o,y+6,2,1,'#ffffff');
+  }
+}
+function tv(c, t){
+  R(c,301,128,16,18,'#1d2a3a');
+  R(c,303,130,6,5,'#f2c9a0'); R(c,303,135,6,4,'#3b6fcf');
+  R(c,310,131,6,1,'#e8e8f0'); R(c,310,133,4,1,'#9a9aa8');
+  R(c,301,142,16,3,'#e04848'); R(c,301+Math.floor(t*8)%16,143,2,1,'#ffffff');
+}
+
+/* ---------- loop ---------- */
+let selected = 'news';
+const overlay = document.getElementById('overlay');
+AGENTS.forEach(a => { const b = document.createElement('div'); b.className='bubble'; b.hidden = true; overlay.append(b); a.el = b; });
+
+function update(dt){
+  for (const a of AGENTS){
+    if (a.path.length){
+      const p = a.path[0], dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx,dy), s = SPEED*dt;
+      if (Math.abs(dx) > Math.abs(dy)) a.facing = dx > 0 ? 'right' : 'left'; else a.facing = dy > 0 ? 'down' : 'up';
+      if (d <= s){ a.x = p.x; a.y = p.y; a.path.shift(); } else { a.x += dx/d*s; a.y += dy/d*s; }
+      a.animT += dt; a.step = Math.floor(a.animT*7) % 2;
+      if (!a.path.length){
+        a.walking = false; if (a.arriveFacing) a.facing = a.arriveFacing;
+        const r = a.onArrive; a.onArrive = null; r && r(true);
+      }
+    }
+  }
+}
+let T = 0;
+function render(now){
+  ctx.drawImage(bg, 0, 0);
+  for (const a of AGENTS) if (a.row === 'top') screen(ctx, a, T);
+  const sorted = [...AGENTS].sort((p,q) => p.y - q.y);
+  for (const a of sorted) drawSprite(ctx, a.x, a.y, a, a.facing, a.step, a.walking);
+  ctx.drawImage(fg, 0, 0);
+  for (const a of AGENTS) if (a.row === 'bottom') screen(ctx, a, T);
+  tv(ctx, T);
+  // typing sparks
+  for (const a of AGENTS) if (a.mode === 'work' && !a.walking && Math.floor(T*4)%2){
+    const my = a.row === 'top' ? a.y - 16 : a.y - 18; R(ctx, a.x + 6, my, 1, 1, '#fff6c8'); R(ctx, a.x + 8, my - 2, 1, 1, '#fff6c8');
+  }
+  // selection marker
+  const s = byId[selected], by = (s.y|0) - 20 + (Math.floor(T*3)%2);
+  R(ctx,(s.x|0)-2,by,5,1,'#ffd34d'); R(ctx,(s.x|0)-1,by+1,3,1,'#ffd34d'); R(ctx,(s.x|0),by+2,1,1,'#ffd34d');
+  // bubbles
+  for (const a of AGENTS){
+    const show = a.bubbleUntil > now;
+    if (show){
+      if (a.el.textContent !== a.bubble) a.el.textContent = a.bubble;
+      const lx = Math.max(13, Math.min(87, a.x / W * 100));
+      a.el.style.left = lx + '%'; a.el.style.top = ((a.y - 19) / H * 100) + '%';
+    }
+    a.el.hidden = !show;
+  }
+}
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  update(dt); render(now);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- panel ---------- */
+const roster = document.getElementById('roster');
+AGENTS.forEach(a => {
+  const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role','tab'); b.id = 'tab-' + a.id;
+  const d = document.createElement('span'); d.className = 'dot'; d.style.background = a.shirt;
+  b.append(d, document.createTextNode(a.name));
+  b.addEventListener('click', () => select(a.id));
+  roster.append(b); a.tab = b;
+});
+const $ = id => document.getElementById(id);
+const pc = $('portrait').getContext('2d');
+function statusOf(a){
+  if (a.mode === 'meet') return ['Đang họp', 'var(--st-meet)'];
+  if (a.mode === 'dispatch') return ['Đang chia việc', 'var(--st-meet)'];
+  if (a.mode === 'work') return ['Đang làm việc', 'var(--st-work)'];
+  if (a.walking) return [a.busy ? 'Đang về bàn' : 'Đang đi dạo', 'var(--st-walk)'];
+  if (a.busy) return ['Có việc chờ', 'var(--st-work)'];
+  return ['Rảnh', 'var(--st-idle)'];
+}
+function select(id){
+  selected = id;
+  const a = byId[id];
+  AGENTS.forEach(b => b.tab.setAttribute('aria-selected', String(b.id === id)));
+  $('cName').textContent = a.name; $('cRole').textContent = a.role;
+  $('cFolder').textContent = a.folder;
+  const ul = $('cFiles'); ul.replaceChildren(...a.files.map(f => { const li = document.createElement('li'); li.textContent = f; return li; }));
+  pc.clearRect(0,0,12,16); drawSprite(pc, 6, 15, a, 'down', 0, false);
+  refresh();
+}
+function refresh(){
+  const a = byId[selected];
+  const [txt, col] = statusOf(a);
+  const pill = $('cStatus'); pill.textContent = txt; pill.style.color = col;
+  $('cTask').textContent = a.task ? a.task.text : (a.pending > 0 ? 'Đang chuẩn bị việc tiếp theo' : 'Chưa có việc. Giao việc ở ô bên dưới văn phòng.');
+  $('cBar').style.width = (a.task ? Math.round(a.task.p*100) : 0) + '%';
+  $('cDone').textContent = a.done;
+  $('cNote').textContent = a.pending > 1 ? `${a.pending - 1} việc đang chờ` : '';
+  $('kBusy').textContent = AGENTS.filter(b => b.busy || b.mode).length + '/5';
+  $('kDone').textContent = doneTotal;
+}
+setInterval(refresh, 200);
+
+cv.addEventListener('click', e => {
+  const r = cv.getBoundingClientRect();
+  const gx = (e.clientX - r.left) / r.width * W, gy = (e.clientY - r.top) / r.height * H;
+  let best = null, bd = 1e9;
+  for (const a of AGENTS){ if (Math.abs(gx - a.x) < 8 && gy > a.y - 18 && gy < a.y + 3){ const d = Math.abs(gx-a.x) + Math.abs(gy-(a.y-7)); if (d < bd){ bd = d; best = a; } } }
+  if (best) select(best.id);
+});
+
+/* ---------- form ---------- */
+const EXAMPLES = ['Ghi chi tiêu 250k ăn trưa','Viết caption Facebook cho sản phẩm mới','Tóm tắt khoá học Python chương 2','Cập nhật tin tức AI hôm nay','Lên ngân sách quảng cáo TikTok tháng 12'];
+const chips = $('chips');
+EXAMPLES.forEach(t => { const b = document.createElement('button'); b.type='button'; b.className='chip'; b.textContent = t; b.addEventListener('click', () => submitTask(t)); chips.append(b); });
+$('cmd').addEventListener('submit', e => { e.preventDefault(); const i = $('task'); submitTask(i.value); i.value = ''; });
+
+/* ---------- start ---------- */
+log('news', 'Bản tin sáng: 4 tin AI, 2 tin công nghệ trong nước.', {example:true, time:'07:30'});
+log('finance', 'Tổng chi tuần trước: 1,84 triệu, trong hạn mức.', {example:true, time:'08:05'});
+log('marketing', 'Lịch đăng bài tuần này đã sẵn sàng (3 bài).', {example:true, time:'08:40'});
+select('news');
+assign(byId.news, 'Bản tin AI tuần này');
+say(byId.marketing, 'Chào buổi sáng!', 3500);
+say(byId.ceo, 'Bắt đầu ngày mới nào', 3500);
+AGENTS.forEach(a => idleLoop(a));
+requestAnimationFrame(frame);
+})();
+</script>

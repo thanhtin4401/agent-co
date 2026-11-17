@@ -1,0 +1,12 @@
+# Dữ liệu chạy của app (việc, chat, token, giá thị trường) — sinh tự động, không đưa lên
+data/
+
+# Cài đặt máy riêng của Claude Code
+.claude/settings.local.json
+
+# Rác hệ thống / editor
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
