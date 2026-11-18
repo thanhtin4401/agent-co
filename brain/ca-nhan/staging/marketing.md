@@ -1,0 +1,1 @@
+- 2026-11-18 | threads-lich-dang | Chủ lên lịch Threads bằng Chrome extension nhập file JSON (mảng bài: stt, content, comments ngăn bằng "\n---\n", topic, scheduledAt "dd/mm/yyyy hh:mm" giờ VN); khi chủ chốt lịch đăng thì xuất kèm file JSON này | nguồn: chat

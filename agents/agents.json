@@ -11,7 +11,57 @@
       "pants": "#2f2a3a",
       "acc": "tie"
     },
+    "keywords": [],
+    "group": "ca-nhan"
+  },
+  {
+    "id": "dieu-phoi-cv",
+    "name": "Hải",
+    "role": "Điều phối",
+    "coordinator": true,
+    "group": "cong-viec",
+    "look": {
+      "shirt": "#2f5f8a",
+      "hair": "#1f1a17",
+      "skin": "#e9bd94",
+      "pants": "#26304a",
+      "acc": "tie"
+    },
     "keywords": []
+  },
+  {
+    "id": "ba",
+    "name": "Bảo",
+    "role": "Business Analyst",
+    "group": "cong-viec",
+    "slot": 0,
+    "description": "Phân tích nghiệp vụ: yêu cầu, user story, đặc tả, quy trình, biên bản họp",
+    "look": {
+      "shirt": "#2f9a8a",
+      "hair": "#2b1d14",
+      "skin": "#f1c9a0",
+      "pants": "#2f2a3a",
+      "acc": ""
+    },
+    "web": true,
+    "keywords": [
+      "yeu cau",
+      "requirement",
+      "user story",
+      "story",
+      "dac ta",
+      "spec",
+      "srs",
+      "brd",
+      "quy trinh",
+      "nghiep vu",
+      "acceptance",
+      "use case",
+      "bien ban",
+      "cuoc hop",
+      "transcript",
+      "phan tich"
+    ]
   },
   {
     "id": "tai-chinh",
@@ -37,7 +87,8 @@
       "thu nhap",
       "chi phi",
       "thue"
-    ]
+    ],
+    "group": "ca-nhan"
   },
   {
     "id": "marketing",
@@ -66,7 +117,8 @@
       "content",
       "fanpage",
       "video"
-    ]
+    ],
+    "group": "ca-nhan"
   },
   {
     "id": "hoc-tap",
@@ -91,7 +143,8 @@
       "flashcard",
       "bai giang",
       "tieng anh"
-    ]
+    ],
+    "group": "ca-nhan"
   },
   {
     "id": "tin-tuc",
@@ -114,6 +167,7 @@
       "bao chi",
       "xu huong",
       "su kien"
-    ]
+    ],
+    "group": "ca-nhan"
   }
 ]

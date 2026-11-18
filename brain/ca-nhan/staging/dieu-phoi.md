@@ -1,0 +1,3 @@
+- 2026-11-18 | threads | Chủ giao Mai (marketing) phụ trách kênh Threads: tìm nội dung, viết bài theo văn phong của chủ, lên lịch đăng tuần; chủ tự duyệt và tự bấm đăng. Tài liệu kênh ở agents/marketing/knowledge/threads-*.md | nguồn: chat
+- 2026-11-18 | threads | Kênh Threads @tin.tr_20s ("Tín Văn Phòng"): định hướng đời sống nhân viên văn phòng, giọng gần gũi Gen Z; tuyệt đối tránh công kích chính trị và nội dung vi phạm pháp luật | nguồn: chat
+- 2026-11-18 | van-phong | Chủ không muốn ký tự gạch dài "–" / "—" trong mọi nội dung agent viết ra (đã thêm vào quy tắc chung CLAUDE.md và vai từng agent); thay bằng dấu phẩy, dấu chấm, xuống dòng hoặc chữ "đến" | nguồn: chat
