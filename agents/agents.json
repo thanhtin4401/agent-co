@@ -30,40 +30,6 @@
     "keywords": []
   },
   {
-    "id": "ba",
-    "name": "Bảo",
-    "role": "Business Analyst",
-    "group": "cong-viec",
-    "slot": 0,
-    "description": "Phân tích nghiệp vụ: yêu cầu, user story, đặc tả, quy trình, biên bản họp",
-    "look": {
-      "shirt": "#2f9a8a",
-      "hair": "#2b1d14",
-      "skin": "#f1c9a0",
-      "pants": "#2f2a3a",
-      "acc": ""
-    },
-    "web": true,
-    "keywords": [
-      "yeu cau",
-      "requirement",
-      "user story",
-      "story",
-      "dac ta",
-      "spec",
-      "srs",
-      "brd",
-      "quy trinh",
-      "nghiep vu",
-      "acceptance",
-      "use case",
-      "bien ban",
-      "cuoc hop",
-      "transcript",
-      "phan tich"
-    ]
-  },
-  {
     "id": "tai-chinh",
     "name": "Ngân",
     "role": "Tài chính",
@@ -169,5 +135,77 @@
       "su kien"
     ],
     "group": "ca-nhan"
+  },
+  {
+    "id": "senior-ba",
+    "name": "Hoa",
+    "role": "Senior BA",
+    "group": "cong-viec",
+    "slot": 1,
+    "description": "Phân tích yêu cầu của khách hàng đưa ra solution và giao việc cho dev",
+    "web": true,
+    "keywords": [],
+    "look": {
+      "shirt": "#c44569",
+      "hair": "#5a3418",
+      "skin": "#f6d3b0",
+      "pants": "#2f2a3a",
+      "acc": "long"
+    },
+    "createdAt": "2026-11-18T08:49:33.082Z"
+  },
+  {
+    "id": "tim-viec-lam",
+    "name": "Lan",
+    "role": "Tìm việc làm",
+    "group": "cong-viec",
+    "slot": 2,
+    "description": "Tìm việc làm cho tôi",
+    "web": true,
+    "keywords": [],
+    "look": {
+      "shirt": "#3b6fcf",
+      "hair": "#5a3418",
+      "skin": "#f3cfa8",
+      "pants": "#2f2a3a",
+      "acc": "bun"
+    },
+    "createdAt": "2026-11-18T16:55:34.913Z"
+  },
+  {
+    "id": "developer",
+    "name": "Tín",
+    "role": "Developer",
+    "group": "cong-viec",
+    "slot": 0,
+    "description": "nhận task từ BA rồi đánh giá đưa ra solution và estimation",
+    "web": true,
+    "keywords": [],
+    "look": {
+      "shirt": "#2f9a8a",
+      "hair": "#3a2a20",
+      "skin": "#eec39a",
+      "pants": "#2f2a3a",
+      "acc": "cap"
+    },
+    "createdAt": "2026-11-18T17:07:32.955Z"
+  },
+  {
+    "id": "sale",
+    "name": "Dũng",
+    "role": "Sale",
+    "group": "ca-nhan",
+    "slot": 4,
+    "description": "giới bán hàng",
+    "web": true,
+    "keywords": [],
+    "look": {
+      "shirt": "#2f9a8a",
+      "hair": "#5a3418",
+      "skin": "#d9a57c",
+      "pants": "#2f2a3a",
+      "acc": ""
+    },
+    "createdAt": "2026-11-19T04:00:52.260Z"
   }
 ]

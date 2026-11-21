@@ -1,0 +1,3 @@
+- 2026-11-18 | vai-tro-chu | Chủ tốt nghiệp MIS, 2 năm Software Engineer, 3 năm Professional Service Specialist tại ELCA (khách hàng châu Âu) | nguồn: chat
+- 2026-11-19 | muc-tieu-su-nghiep | Hướng chính của chủ là chuyển sang Product Owner, domain Fintech và E-commerce, mục tiêu Shopee và MoMo theo lộ trình 3 tháng | nguồn: chat (file kế hoạch PO)
+- 2026-11-18 | muc-tieu-su-nghiep | Chủ muốn chuyển sang hướng Solution/Presales, AI Solutions hoặc Implementation Consultant cấp Junior/Middle, ít bị AI thay thế | nguồn: chat

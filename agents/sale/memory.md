@@ -1,4 +1,4 @@
-# Memory: Bảo — Business Analyst
+# Memory: Dũng — Sale
 
 Agent tự cập nhật file này sau mỗi lần làm việc. Giữ ngắn gọn; khi dài quá 150 dòng thì tóm gọn phần cũ.
 
@@ -12,4 +12,4 @@ Agent tự cập nhật file này sau mỗi lần làm việc. Giữ ngắn gọ
 - (chưa có)
 
 ## Nhật ký
-- 2026-11-17: Khởi tạo agent.
+- 2026-11-19: Khởi tạo agent.

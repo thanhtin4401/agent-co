@@ -1,0 +1,1 @@
+- 2026-11-18 | muc-tieu | Chủ đang chuyển nghề sang Product Owner (Fintech, E-com; nhắm MoMo, Shopee, ZaloPay), nền tảng 2 năm dev + 3 năm Professional Services Specialist tại Elca | nguồn: chat
