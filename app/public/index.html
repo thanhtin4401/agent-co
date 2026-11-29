@@ -176,13 +176,20 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;line-height:1;margi
 .worlds .cnt:empty{display:none}
 .banner{background:#4a2630;border:2px solid var(--err);padding:10px 14px;display:grid;gap:4px}
 .banner.ok{background:#22402c;border-color:var(--ok)}
+#toasts{position:fixed;top:16px;right:16px;z-index:200;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none;max-width:min(360px,calc(100vw - 32px))}
+.toast{pointer-events:auto;cursor:pointer;background:var(--panel);color:var(--fg);border:2px solid var(--line);border-left-width:5px;padding:9px 12px;font-size:13px;font-weight:600;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.45);overflow-wrap:anywhere;animation:toastIn .2s ease-out}
+.toast.ok{border-left-color:var(--ok)}
+.toast.bad{border-left-color:var(--err)}
+.toast.out{opacity:0;transform:translateX(16px);transition:opacity .25s,transform .25s}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
 .banner code{font-family:var(--mono);font-size:12px;background:var(--ink);padding:2px 6px;user-select:all;overflow-wrap:anywhere}
 
-.main{--tcw:290px;display:grid;grid-template-columns:var(--tcw) minmax(0,1fr) 390px 168px;grid-template-areas:"tasks office panel roster";gap:16px;align-items:start}
+/* bố cục: việc | khung chat (giữa, rộng nhất) | văn phòng nhỏ + nhân sự bên phải */
+.main{--tcw:290px;--rcw:380px;display:grid;grid-template-columns:var(--tcw) minmax(0,1fr) var(--rcw);grid-template-rows:auto 1fr;grid-template-areas:"tasks panel office" "tasks panel roster";gap:16px;align-items:start}
 .main.tc-closed{--tcw:34px}
 @media (min-width:981px){.main{min-height:max(560px,calc(100vh - 175px))}}
 .main>.left{grid-area:office}.main>aside{grid-area:panel}.main>.roster{grid-area:roster}.main>.taskcol{grid-area:tasks}
-@media (max-width:1240px){.main{grid-template-columns:var(--tcw) minmax(0,1fr) 390px;grid-template-rows:auto 1fr;grid-template-areas:"tasks office roster" "tasks office panel"}}
+@media (max-width:1240px){.main{--rcw:320px}}
 @media (max-width:980px){.main{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"office" "tasks" "roster" "panel"}}
 /* cột việc bên trái: đóng/mở được, tối đa 5 việc, bấm ⤢ xem toàn bộ dạng popup */
 .taskcol{min-width:0;position:relative}
@@ -280,6 +287,7 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;line-height:1;margi
 @media (max-width:600px){.bubble{font-size:10px;padding:1px 5px}}
 
 .stage{container-type:inline-size}
+
 .board{position:absolute;pointer-events:auto;background:transparent;border:0;padding:0 .5cqw;margin:0;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:.15cqw;text-align:left;overflow:hidden;color:#ffd77a;font-family:var(--body);line-height:1.15;white-space:nowrap}
 .board:hover{background:rgba(255,215,122,.06)}
 .b-top{display:flex;justify-content:space-between;gap:.6cqw;font-size:1.05cqw;font-weight:700;letter-spacing:.06em}
@@ -291,8 +299,9 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;line-height:1;margi
 .up{color:#4fd67a}.down{color:#ff6a5e}.flat{color:#f2c94c}
 form.cmd{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,200px) auto;gap:8px;align-items:stretch}
 .main>.left{container-type:inline-size}
-@container (max-width:560px){form.cmd{grid-template-columns:minmax(0,1fr) auto}form.cmd input{grid-column:1/-1}}
+@container (max-width:560px){form.cmd{grid-template-columns:minmax(0,1fr) auto}form.cmd .task-wrap{grid-column:1/-1}}
 form.cmd .btn.primary{white-space:nowrap}
+form.cmd .task-wrap{min-width:0}
 form.cmd input{min-width:0;background:var(--panel);border:2px solid var(--line);padding:10px 12px;outline:none}
 form.cmd input:focus{border-color:var(--accent)}
 form.cmd select{background:var(--panel);border:2px solid var(--line);padding:8px;min-width:0;width:100%;text-overflow:ellipsis}
@@ -345,9 +354,9 @@ form.cmd select{background:var(--panel);border:2px solid var(--line);padding:8px
 .roster .add b{font-family:var(--display);font-size:20px;line-height:24px;color:var(--accent)}
 .roster .who-t{display:block;max-width:100%}
 .roster button span.rl{display:none}
-/* màn rộng: danh sách agent thành cột dọc bên phải */
-@media (min-width:1241px){
-  .roster{display:flex;flex-direction:column;gap:6px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+/* màn rộng: nhân sự xếp 2 cột ngay dưới văn phòng, cột phải */
+@media (min-width:981px){
+  .roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start}
   .roster button{flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 10px;text-align:left;flex:none}
   .roster canvas{flex:none}
   .roster button span.nm{font-size:14px;color:inherit;padding:0}
@@ -367,6 +376,8 @@ form.cmd select{background:var(--panel);border:2px solid var(--line);padding:8px
 .ctx .row{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
 .ctx .row b{color:var(--fg);font-weight:600}
 .ctx .mbar{height:7px}
+.chat-input .model-pick{flex:none;height:42px;background:var(--panel-2);color:var(--fg);border:2px solid var(--line);padding:0 6px;font:inherit;font-size:12px;cursor:pointer;outline:none}
+.chat-input .model-pick:hover,.chat-input .model-pick:focus{border-color:var(--accent)}
 .ctx .mbar i{transition:width .4s}
 .mood{display:flex;align-items:center;gap:6px;font-size:12px}
 .mood b{font-family:var(--display);font-size:14px}
@@ -392,6 +403,13 @@ form.cmd select{background:var(--panel);border:2px solid var(--line);padding:8px
 .chat-input{display:flex;gap:8px;padding:10px 12px;border-top:2px solid var(--line);flex-wrap:wrap;align-items:flex-end}
 .chat-input .att{flex:none;width:38px;height:42px;background:var(--panel-2);border:2px solid var(--line);color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:0}
 .chat-input .att:hover{border-color:var(--accent);color:var(--accent)}
+.mic{flex:none;width:38px;height:42px;background:var(--panel-2);border:2px solid var(--line);color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:0}
+.mic:hover{border-color:var(--accent);color:var(--accent)}
+.mic[hidden]{display:none}
+.mic[aria-pressed="true"]{border-color:var(--err);background:#4a2630;animation:blink 1s steps(2) infinite}
+.task-wrap{display:flex;gap:6px;min-width:0}
+.task-wrap input{flex:1}
+.task-wrap .mic{height:auto}
 .chat-input .stop{flex:none;background:#4a2630;border:2px solid var(--err);color:#ffb3ad;cursor:pointer;padding:6px 12px;font-family:var(--display);font-size:14px;font-weight:700}
 .chat-input .stop:hover{background:#5a2c38}
 .chat-input .stop[hidden]{display:none}
@@ -415,6 +433,7 @@ form.cmd select{background:var(--panel);border:2px solid var(--line);padding:8px
 @media (hover:none){.msg .edit-btn{opacity:.8}}
 .msg .tag{display:inline-block;font-size:10px;padding:0 5px;margin-left:6px;border:1px solid currentColor;opacity:.8}
 .msg.queued{opacity:.75}
+.msg.auto{align-self:center;max-width:100%;background:none;color:var(--muted);font-size:12px;padding:2px 8px;border:1px dashed var(--line)}
 .msg.notsent{opacity:.55;text-decoration:line-through}
 .msg.stopped{border:1px dashed var(--line);color:var(--muted)}
 .msg.editing{align-self:stretch;max-width:100%;background:var(--panel-2);color:var(--fg);display:grid;gap:6px}
@@ -658,6 +677,50 @@ a.dl:hover{filter:brightness(1.1)}
 .wf-case b{font-size:12px;color:var(--accent);grid-row:span 2}
 .wf-case input[data-cf=value]{grid-column:2}
 .wf-case button{grid-row:1/span 2;grid-column:3}
+/* quản lý kết nối MCP */
+.mcp-dot{min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;display:inline-grid;place-items:center;background:var(--err);color:var(--ink);font-size:11px;border:2px solid var(--ink)}
+.mcp-dot[hidden]{display:none}
+.modal.mcpm{width:min(860px,calc(100% - 24px));max-height:calc(100% - 40px);display:flex;flex-direction:column;overflow:hidden}
+.modal.mcpm header{gap:8px;flex-wrap:wrap}
+.modal.mcpm a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.mcpm-body{overflow:auto;padding:12px 16px 16px;display:grid;gap:12px}
+.mcpm-body h4{margin:4px 0 0;font-family:var(--display);color:var(--accent);font-size:15px}
+.mcpm-body .hint{font-size:12px;color:var(--muted);margin:0}
+.mcpm-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.mcpm-sum .c{background:var(--panel-2);border-left:4px solid var(--line);padding:8px 10px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.mcpm-sum .c b{font-size:22px;color:var(--fg);font-family:var(--display)}
+.mcpm-sum .c.ok{border-left-color:var(--ok)}.mcpm-sum .c.auth{border-left-color:var(--accent)}.mcpm-sum .c.fail{border-left-color:var(--err)}
+.mcpm-sum .c small{font-size:10px}
+.mcpm-list{display:grid;gap:4px}
+.mcpm-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--panel-2);padding:8px 10px;border-left:4px solid var(--line)}
+.mcpm-row.ok{border-left-color:var(--ok)}.mcpm-row.auth{border-left-color:var(--accent)}.mcpm-row.fail{border-left-color:var(--err)}
+.mcpm-row.sug{opacity:.85}
+.mcpm-row i{display:grid;place-items:center;font-style:normal}
+.mcpm-row .mcp-logo{width:26px;height:26px}
+.mcpm-row .nm{min-width:0;display:flex;flex-direction:column;gap:2px}
+.mcpm-row .nm b{font-size:14px}
+.mcpm-row .nm small{font-size:11px;color:var(--muted)}
+.mcpm-row .mst{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+.mcpm-row .mst small{font-size:10px;color:var(--muted)}
+.mcpm-row .act{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.mcpm-row .wait{font-size:11px;color:var(--accent)}
+.mpill{font-size:11px;padding:1px 7px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.mpill.ok{color:var(--ok);border-color:var(--ok)}.mpill.auth{color:var(--accent);border-color:var(--accent)}.mpill.fail{color:var(--err);border-color:var(--err)}
+@media (max-width:640px){.mcpm-row{grid-template-columns:28px minmax(0,1fr)}.mcpm-row .mst,.mcpm-row .act{grid-column:2;align-items:flex-start;justify-content:flex-start;text-align:left}}
+/* MCP trong Kho kiến thức */
+.kb-mcp{display:grid;gap:8px}
+.kb-mcp .hint{font-size:12px;color:var(--muted);margin:0}
+.kb-mcp-list{display:grid;gap:2px}
+.kb-mcp-row{display:flex;align-items:center;gap:8px;padding:4px 6px;background:var(--panel-2);font-size:13px;cursor:pointer;min-width:0}
+.kb-mcp-row.sug{cursor:default;opacity:.85}
+.kb-mcp-row i{width:20px;height:20px;flex:none;display:grid;place-items:center;font-style:normal}
+.kb-mcp-row .mcp-logo{width:20px;height:20px}
+.kb-mcp-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb-mcp-row em{display:block;font-style:normal;font-size:10px;color:var(--muted);white-space:normal;line-height:1.3}
+.kb-mcp-row small{font-size:10px;padding:0 5px;border:1px solid var(--line);white-space:nowrap;color:var(--muted)}
+.kb-mcp-row small.ok{color:var(--ok);border-color:var(--ok)}.kb-mcp-row small.auth{color:var(--accent)}.kb-mcp-row small.fail{color:var(--err)}
+.kb-mcp-sec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.kb-mcp .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 /* ---------- MCP trong quản lý nhân sự ---------- */
 .hr-mcp{display:inline-flex;align-items:center;gap:4px;margin-top:3px;background:none;border:1px dashed var(--line);color:var(--muted);font-size:11px;padding:1px 6px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hr-mcp.on{border-style:solid;border-color:var(--accent);color:var(--accent)}
@@ -736,6 +799,10 @@ a.dl:hover{filter:brightness(1.1)}
     <svg class="ico" viewBox="0 0 7 7" aria-hidden="true" fill="currentColor"><path d="M0 0h2v2H0zM2 1h3v1H2zM5 0h2v2H5zM5 2h1v2H5zM5 5h2v2H5zM2 5h3v1H2zM0 5h2v2H0z"/></svg>
     QUY TRÌNH
   </button>
+  <button type="button" class="hr-btn" id="mcpBtn" aria-haspopup="dialog" title="Quản lý kết nối MCP: kiểm tra, kết nối lại">
+    <svg class="ico" viewBox="0 0 7 7" aria-hidden="true" fill="currentColor"><path d="M2 0h1v2H2zM4 0h1v2H4zM1 2h5v2H1zM2 4h3v1H2zM3 5h1v2H3z"/></svg>
+    KẾT NỐI <span class="mcp-dot" id="mcpDot" hidden></span>
+  </button>
   <button type="button" class="hr-btn" id="hrBtn" aria-haspopup="dialog">
     <svg class="ico" viewBox="0 0 7 7" aria-hidden="true" fill="currentColor"><path d="M1 0h2v2H1zM4 0h2v2H4zM0 3h4v4H0zM4 3h3v4H4z"/></svg>
     QUẢN LÝ NHÂN SỰ
@@ -766,6 +833,11 @@ a.dl:hover{filter:brightness(1.1)}
       </section>
     </div>
     <div class="left">
+      <form class="cmd" id="cmd" autocomplete="off">
+        <div class="task-wrap"><input id="task" type="text" placeholder="Giao việc mới…" aria-label="Nội dung công việc"><button type="button" class="mic" id="taskMic" data-for="task" hidden title="Nói thay vì gõ. Bấm lần nữa để dừng" aria-label="Nói để nhập việc" aria-pressed="false">🎤</button></div>
+        <select id="taskAgent" aria-label="Giao cho"></select>
+        <button class="btn primary" type="submit">Giao việc</button>
+      </form>
       <div class="stage">
         <canvas id="game" width="320" height="200" aria-label="Văn phòng. Bấm vào nhân viên để chọn."></canvas>
         <div class="overlay" id="overlay">
@@ -773,11 +845,6 @@ a.dl:hover{filter:brightness(1.1)}
           <button type="button" class="board" id="bVni" aria-label="VN-Index. Bấm để cập nhật"><span class="b-top"><span class="b-lab">VN-INDEX</span><span class="b-chg" id="vniChg"></span></span><span class="b-val" id="vniVal">Chưa có số liệu</span></button>
         </div>
       </div>
-      <form class="cmd" id="cmd" autocomplete="off">
-        <input id="task" type="text" placeholder="Giao việc mới…" aria-label="Nội dung công việc">
-        <select id="taskAgent" aria-label="Giao cho"></select>
-        <button class="btn primary" type="submit">Giao việc</button>
-      </form>
     </div>
 
     <aside>
@@ -804,8 +871,12 @@ a.dl:hover{filter:brightness(1.1)}
             <div class="chips" id="chips" aria-label="Tệp sẽ gửi kèm"></div>
             <button type="button" class="att" id="attBtn" title="Đính kèm ảnh hoặc tệp (tối đa 15 MB mỗi tệp). Có thể dán ảnh (Ctrl+V) hoặc kéo thả vào khung chat" aria-label="Đính kèm tệp">📎</button>
             <input type="file" id="attInput" multiple hidden>
+            <button type="button" class="mic" id="chatMic" data-for="chatText" hidden title="Nói thay vì gõ (Ctrl+Space). Bấm lần nữa để dừng" aria-label="Nói để nhập tin nhắn" aria-pressed="false">🎤</button>
             <textarea id="chatText" aria-label="Tin nhắn"></textarea>
             <button class="stop" type="button" id="chatStop" hidden title="Dừng agent đang trả lời">■ Dừng</button>
+            <select id="agentModel" class="model-pick" aria-label="Mô hình AI agent này dùng" title="Mô hình AI của agent này. Haiku: rẻ, nhanh. Sonnet: cân bằng. Opus: mạnh nhất, tốn token nhất. Áp dụng từ lượt kế tiếp, kể cả khi Minh giao việc.">
+              <option value="">Mặc định</option><option value="haiku">Haiku</option><option value="sonnet">Sonnet</option><option value="opus">Opus</option>
+            </select>
             <button class="btn primary" type="submit">Gửi</button>
           </form>
         </div>
@@ -813,6 +884,7 @@ a.dl:hover{filter:brightness(1.1)}
           <div><h3>Phụ trách</h3><p class="desc" id="kbDesc"></p></div>
           <div><h3>Thư mục</h3><code id="kbFolder"></code></div>
           <div><button class="btn small" id="kbOpen" type="button">Mở thư mục để thêm tài liệu</button></div>
+          <div><h3>Công cụ ngoài (MCP)</h3><div id="kbMcp" class="kb-mcp"></div></div>
           <div><h3>Tài liệu</h3><ul class="files" id="kbFiles"></ul></div>
           <div><h3>Memory</h3><div class="memory md" id="kbMemory"></div></div>
         </div>
@@ -876,6 +948,19 @@ a.dl:hover{filter:brightness(1.1)}
   </div>
 </div>
 
+<div id="mcpRoot" hidden>
+  <div class="sheet-bg" id="mcpBg"></div>
+  <div class="modal mcpm" role="dialog" aria-modal="true" aria-labelledby="mcpTitle">
+    <header>
+      <h3 id="mcpTitle">Kết nối MCP</h3>
+      <span class="spacer" style="flex:1"></span>
+      <button type="button" class="btn small" id="mcpCheck">↻ Kiểm tra tất cả</button>
+      <a class="btn small" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">claude.ai Connectors ↗</a>
+      <button type="button" class="btn small" id="mcpClose">Đóng</button>
+    </header>
+    <div class="mcpm-body" id="mcpBody"></div>
+  </div>
+</div>
 <div id="wfRoot" hidden>
   <div class="sheet-bg" id="wfBg"></div>
   <div class="modal wf" role="dialog" aria-modal="true" aria-labelledby="wfTitle">
@@ -1528,7 +1613,19 @@ function buildOffice(list){
   for (const id in old) if (!next.includes(old[id])){ old[id].removed = true; old[id].el.remove(); }
   const added = next.filter(a => !old[a.id]);
   AGENTS = next; byId = Object.fromEntries(next.map(a => [a.id, a]));
-  H = AGENTS.some(a => a.row === 'lower') ? 262 : 200;
+  baseH = AGENTS.some(a => a.row === 'lower') ? 262 : 200;
+  fitStage(true);
+  added.forEach(a => idleLoop(a));
+  if (!byId[selected]) selected = coordId();
+  buildRoster();
+}
+
+/* chiều cao văn phòng: 200, hoặc 262 khi có hàng bàn dưới */
+let baseH = 200;
+function fitStage(force){
+  const want = baseH;
+  if (!force && (want === H || !AGENTS.length)) return;
+  H = want;
   cv.height = H; cv.style.aspectRatio = `${W}/${H}`; ctx.imageSmoothingEnabled = false;
   paintLayers();
   for (const b of BOARDS){
@@ -1536,9 +1633,6 @@ function buildOffice(list){
     el.style.left = ((b.x + 1) / W * 100) + '%'; el.style.top = (4 / H * 100) + '%';
     el.style.width = ((BOARD_W - 2) / W * 100) + '%'; el.style.height = ((BOARD_H - 2) / H * 100) + '%';
   }
-  added.forEach(a => idleLoop(a));
-  if (!byId[selected]) selected = coordId();
-  buildRoster();
 }
 
 function update(dt){
@@ -1748,6 +1842,7 @@ function select(id){
   AGENTS.forEach(b => b.tab && b.tab.setAttribute('aria-selected', String(b.id === id)));
   $('cName').textContent = a.name; $('cRole').textContent = a.role + (a.coordinator ? ' · gọi được các agent khác' : '');
   avatarLook($('portrait'), a.look, a.mood);
+  showModel();
 
   $('chatText').placeholder = `Nhắn cho ${a.name}… (Enter gửi, Shift + Enter xuống dòng)`;
   $('onlyLabel').textContent = `Chỉ việc của ${a.name}`;
@@ -1890,7 +1985,7 @@ function renderBell(){
 function renderNotifList(list){
   const all = S.agents || [];
   $('notifList').innerHTML = list.length ? list.map(x => {
-    const verb = x.kind === 'workflow' ? (x.status === 'error' ? 'báo quy trình bị dừng' : 'xong bước cuối quy trình') : x.kind === 'task' ? (x.status === 'error' ? 'gặp lỗi khi làm việc' : 'đã xong việc') : (x.status === 'error' ? 'trả lời bị lỗi' : 'đã trả lời chat');
+    const verb = x.kind === 'remind' ? 'nhắc bạn' : x.kind === 'checkin' ? (x.status === 'error' ? 'tự ghé nhưng bị lỗi' : 'tự ghé') : x.kind === 'mcp' ? 'báo kết nối MCP' : x.kind === 'workflow' ? (x.status === 'error' ? 'báo quy trình bị dừng' : 'xong bước cuối quy trình') : x.kind === 'task' ? (x.status === 'error' ? 'gặp lỗi khi làm việc' : 'đã xong việc') : (x.status === 'error' ? 'trả lời bị lỗi' : 'đã trả lời chat');
     return `<li class="${x.read ? 'read' : ''}${x.status === 'error' ? ' err' : ''}"><button type="button" role="menuitem" data-n="${x.id}"><canvas width="12" height="16" data-av="${esc(x.agent)}"></canvas><span class="nt"><b>${esc(x.agentName)}</b> ${verb}${x.taskId ? ' #' + x.taskId : ''}<q>${esc(x.title)}</q><small>${dateLabel(x.at)}</small></span><i class="dot" aria-label="${x.read ? '' : 'chưa đọc'}"></i></button></li>`;
   }).join('') : '<li class="empty">Chưa có thông báo nào.</li>';
   $('notifList').querySelectorAll('canvas[data-av]').forEach(c => { const a = all.find(y => y.id === c.dataset.av); if (a && a.look) avatarLook(c, a.look); });
@@ -1912,6 +2007,7 @@ $('notifList').addEventListener('click', async e => {
   if (x.group && x.group !== TAB) switchTab(x.group);
   await refresh();
   if (byId[x.agent]){ select(x.agent); SFX.play('tab'); }
+  if (x.kind === 'mcp') return openMcpM();
   if (x.kind === 'task' && S.tasks.some(t => t.id === x.taskId)) openSheet(x.taskId);
   else { showPane('chat'); chatSig = ''; loadChat(); }
 });
@@ -1932,7 +2028,7 @@ function mcpBox(a){
   return `<div class="hr-mcpbox" role="group" aria-label="Cấp MCP cho ${esc(a.name)}">
     <div class="q">Công cụ ngoài (MCP) cho ${esc(a.name)}</div>
     <p class="hint">Tick MCP để ${esc(a.name)} dùng được khi chat, làm việc và trong quy trình. Được đọc, tìm; tạo hay sửa chỉ khi việc yêu cầu rõ; không tự gửi, đăng, xoá (quy định C4). Mỗi lần đổi, AGENT.md tăng phiên bản VỪA và ghi CHANGELOG.</p>
-    ${a.group === 'ca-nhan' ? '<p class="warn">Tab Cá nhân: đừng cấp MCP của công ty (ví dụ ELCA, Atlassian, Microsoft 365 công ty).</p>' : '<p class="warn">Tab Công việc: dữ liệu công ty đi qua tài khoản Claude đang đăng nhập (tài khoản cá nhân của bạn).</p>'}
+    ${a.group === 'ca-nhan' ? '<p class="warn">Tab Cá nhân: đừng cấp MCP của công ty (ví dụ ELCA, Atlassian, Microsoft 365 công ty).</p>' : '<p class="warn">Tab Công việc: dữ liệu công ty đi qua tài khoản Claude đang đăng nhập trên app này.</p>'}
     <div class="mcp-list">${rows || `<span style="color:var(--muted)">${d.busy ? 'Đang đọc danh sách MCP trên máy (mất khoảng 30 giây)…' : esc(mcpErrText(d.error) || 'Chưa có MCP nào. Cài thêm trong Claude Code hoặc kết nối connector trên claude.ai.')}</span>`}</div>
     <div class="row"><button type="button" class="btn small" data-mcp-reload ${d.busy ? 'disabled' : ''}>${d.busy ? 'Đang kiểm tra…' : '↻ Kiểm tra lại'}</button><span class="hint">${esc(mcpMsg)}</span><span class="spacer" style="flex:1"></span><button type="button" class="btn small" data-mcp-cancel>Huỷ</button><button type="button" class="btn small primary" data-mcp-save="${a.id}">Lưu</button></div>
   </div>`;
@@ -2074,6 +2170,7 @@ async function loadChat(){
       : `<a href="${fileUrl(f)}" target="_blank" rel="noopener" title="${esc(f.name)}">📄 ${esc(f.name)}</a>`).join('')}</div>` : '';
   box.innerHTML = c.messages.length ? c.messages.map((m, i) => {
     if (m.pending) return `<div class="msg agent typing" aria-label="${esc(a.name)} đang trả lời"><span></span><span></span><span></span></div>`;
+    if (m.auto) return `<div class="msg auto" title="App tự gọi ${esc(a.name)} đúng giờ, bạn chưa nhắn gì">⏰ ${esc(a.name)} tự ghé · ${esc((m.text.match(/·\s*([^\]]+)\]/) || [])[1] || '')} · ${hhmm(m.at)}</div>`;
     const tags = (m.queued ? '<span class="tag">đang chờ gửi</span>' : '') + (m.notSent ? '<span class="tag">chưa gửi</span>' : '') + (m.edited ? '<span class="tag">đã sửa</span>' : '');
     const cls = `msg ${m.role}${m.error?' error':''}${m.queued?' queued':''}${m.notSent?' notsent':''}${m.stopped?' stopped':''}`;
     const editBtn = m.role === 'user' && !chatRunning ? `<button type="button" class="edit-btn" data-edit="${i}" title="Sửa tin nhắn và để agent trả lời lại">✎</button>` : '';
@@ -2163,6 +2260,69 @@ $('chatReset').onclick = async () => {
   try { await api('POST', `/api/chat/${selected}/reset`); SFX.play('trash'); chatSig=''; loadChat(); } catch(err){ flash(err.message); }
 };
 
+/* chọn mô hình AI cho từng agent (lưu ở server, dùng cho mọi lượt chạy của agent đó) */
+const modelOfSel = () => { const x = S && S.agents && S.agents.find(v => v.id === selected); return (x && x.model) || ''; };
+function showModel(){ const el = $('agentModel'); if (document.activeElement !== el) el.value = modelOfSel(); }
+$('agentModel').addEventListener('change', async e => {
+  const id = selected, model = e.target.value;
+  try {
+    await api('POST', `/api/agents/${id}/model`, { model });
+    const x = S && S.agents && S.agents.find(v => v.id === id); if (x) x.model = model;
+    note(`${byId[id] ? byId[id].name : id} dùng ${model ? model.charAt(0).toUpperCase() + model.slice(1) : 'mô hình mặc định'} từ lượt kế tiếp.`);
+  } catch (err){ flash(err.message); showModel(); }
+  e.target.blur();
+});
+
+/* nói thay vì gõ: nhận giọng nói tiếng Việt của trình duyệt (Chrome, Edge; cần mạng) */
+const MIC = {
+  Rec: window.SpeechRecognition || window.webkitSpeechRecognition,
+  rec: null, btn: null, field: null, base: '',
+  start(btn){
+    if (this.rec) this.stop();
+    if (typeof TTS !== 'undefined') TTS.stop();   // tránh mic thu lại giọng đọc
+    const field = $(btn.dataset.for), r = new this.Rec();
+    r.lang = 'vi-VN'; r.continuous = true; r.interimResults = true;
+    this.rec = r; this.btn = btn; this.field = field;
+    this.base = field.value ? field.value.replace(/\s*$/, ' ') : '';
+    r.onresult = e => {
+      let fin = '', tmp = '';
+      for (let i = e.resultIndex; i < e.results.length; i++){
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) fin += t; else tmp += t;
+      }
+      if (fin) this.base += fin.trim() + ' ';
+      field.value = (this.base + tmp).replace(/^\s+/, '');
+      field.dispatchEvent(new Event('input'));
+    };
+    r.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') flash('Trình duyệt chưa cho dùng micro. Bấm biểu tượng ổ khoá trên thanh địa chỉ, cho phép Micro rồi thử lại.');
+      else if (e.error === 'network') flash('Nhận giọng nói cần mạng internet (trình duyệt gửi âm thanh lên dịch vụ nhận dạng).');
+      else if (e.error !== 'no-speech' && e.error !== 'aborted') flash('Lỗi micro: ' + e.error);
+    };
+    r.onend = () => { if (this.rec === r) this.done(); };
+    btn.setAttribute('aria-pressed', 'true'); btn.textContent = '■';
+    try { r.start(); } catch { this.done(); }
+    field.focus();
+  },
+  stop(){ const r = this.rec; if (r){ try { r.stop(); } catch {} } this.done(); },
+  done(){
+    if (this.btn){ this.btn.setAttribute('aria-pressed', 'false'); this.btn.textContent = '🎤'; }
+    if (this.field){ this.field.value = this.field.value.trim(); this.field.focus(); }
+    this.rec = null; this.btn = null; this.field = null;
+  }
+};
+if (MIC.Rec){
+  document.querySelectorAll('.mic').forEach(b => {
+    b.hidden = false;
+    b.onclick = () => MIC.btn === b ? MIC.stop() : MIC.start(b);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.code === 'Space'){ e.preventDefault(); const b = $('chatMic'); MIC.btn === b ? MIC.stop() : MIC.start(b); }
+  });
+  $('chatForm').addEventListener('submit', () => { if (MIC.rec) MIC.stop(); }, true);
+  $('cmd').addEventListener('submit', () => { if (MIC.rec) MIC.stop(); }, true);
+}
+
 /* đọc to câu trả lời (giọng có sẵn của trình duyệt) */
 const TTS = {
   ok: 'speechSynthesis' in window,
@@ -2243,7 +2403,47 @@ async function loadKb(){
   const kb = (n) => n < 1024 ? n + ' B' : n < 1048576 ? (n/1024).toFixed(1) + ' KB' : (n/1048576).toFixed(1) + ' MB';
   $('kbFiles').innerHTML = k.files.length ? k.files.map(f => `<li>${esc(f.name)}<span>${kb(f.size)}</span></li>`).join('') : '<li>Chưa có tài liệu</li>';
   $('kbMemory').innerHTML = md(k.memory || '_Chưa có memory._');
+  kbRenderMcp();
+  if (!mcpData || mcpData.busy || !(mcpData.list || []).length) kbLoadMcp();
 }
+/* MCP trong Kho kiến thức: xem mọi MCP trên máy, tick để cấp cho agent đang chọn */
+let kbMcpPick = [], kbMcpFor = null;
+async function kbLoadMcp(force){
+  try { if (force) await api('POST', '/api/mcp/refresh'); mcpData = await api('GET', '/api/mcp'); } catch (e) { mcpData = { list: [], error: e.message }; }
+  kbRenderMcp();
+  if (mcpData.busy && !$('paneKb').hidden) setTimeout(kbLoadMcp, 2500);
+}
+function kbRenderMcp(){
+  const box = $('kbMcp'), sa = (S.agents || []).find(x => x.id === selected);
+  if (!box || !sa) return;
+  if (kbMcpFor !== sa.id){ kbMcpFor = sa.id; kbMcpPick = [...(sa.mcp || [])]; }
+  const d = mcpData || { busy: true, list: [] }, list = d.list || [];
+  const can = sa.id !== 'dieu-phoi';   // Minh chạy bằng session chính, chưa cấp MCP riêng được
+  const names = [...new Set([...list.map(x => x.name), ...kbMcpPick])];
+  const rows = names.map(n => { const x = list.find(y => y.name === n) || { status: 'off', label: 'Không còn trên máy' };
+    return `<label class="kb-mcp-row"><input type="checkbox" data-kbmcp="${esc(n)}" ${kbMcpPick.includes(n) ? 'checked' : ''} ${can ? '' : 'disabled'} aria-label="Cấp ${esc(n)} cho ${esc(sa.name)}"><i>${mcpLogo(n).svg}</i><span title="${esc(n)}">${esc(n.replace(/^claude\.ai /, ''))}</span><small class="${x.status}">${esc(x.label)}</small></label>`; }).join('');
+  const sug = mcpSuggest(list).map(x => `<div class="kb-mcp-row sug"><i>${mcpLogo(x.name).svg}</i><span>${esc(x.name.replace(/^claude\.ai /, ''))}<em>${esc(x.how)}</em></span><small class="off">Chưa kết nối</small></div>`).join('');
+  const dirty = [...kbMcpPick].sort().join('|') !== [...(sa.mcp || [])].sort().join('|');
+  const h = `<p class="hint">${can ? `Tick để ${esc(sa.name)} được dùng MCP đó khi chat, làm việc và trong quy trình. Đọc, tìm: tự làm. Tạo, sửa: khi việc yêu cầu rõ. Không tự gửi, đăng, xoá.` : 'Minh chạy bằng session chính, chưa cấp MCP riêng trong app.'}</p>
+    <div class="kb-mcp-list">${rows || `<span class="hint">${d.busy ? 'Đang đọc MCP trên máy (khoảng 30 giây)…' : esc(mcpErrText(d.error) || 'Chưa có MCP nào trên máy.')}</span>`}</div>
+    ${sug ? `<div class="kb-mcp-sec">Có thể kết nối thêm</div><div class="kb-mcp-list">${sug}</div>` : ''}
+    <div class="row">${dirty ? '<button class="btn small primary" type="button" data-kbmcp-save>Lưu quyền MCP</button>' : ''}<button class="btn small" type="button" data-kbmcp-reload ${d.busy ? 'disabled' : ''}>${d.busy ? 'Đang kiểm tra…' : '↻ Kiểm tra lại'}</button><span class="hint" id="kbMcpMsg"></span></div>`;
+  if (box.dataset.h !== h){ box.innerHTML = h; box.dataset.h = h; }
+}
+$('kbMcp').addEventListener('change', e => {
+  const n = e.target.dataset.kbmcp; if (n == null) return;
+  kbMcpPick = e.target.checked ? [...new Set([...kbMcpPick, n])] : kbMcpPick.filter(x => x !== n);
+  kbRenderMcp();
+});
+$('kbMcp').addEventListener('click', async e => {
+  if (e.target.closest('[data-kbmcp-reload]')){ mcpData = { ...(mcpData || {}), busy: true }; kbRenderMcp(); return kbLoadMcp(true); }
+  if (!e.target.closest('[data-kbmcp-save]')) return;
+  try {
+    const r = await api('POST', `/api/agents/${selected}/mcp`, { mcp: kbMcpPick });
+    SFX.play('click'); await refresh(); kbMcpFor = null; kbRenderMcp();
+    note(r.mcp.length ? `Đã cấp MCP cho ${(byId[r.id] || {}).name || r.id}: ${r.mcp.map(x => x.replace(/^claude\.ai /, '')).join(', ')}.` : `Đã bỏ hết MCP của ${(byId[r.id] || {}).name || r.id}.`);
+  } catch (er) { SFX.play('error'); const m = $('kbMcpMsg'); if (m) m.textContent = er.message; }
+});
 $('kbOpen').onclick = () => api('POST', `/api/agents/${selected}/open`).catch(e => flash(e.message));
 
 /* ================= tasks ================= */
@@ -2410,6 +2610,47 @@ $('cmd').addEventListener('submit', async e => {
   } catch(err){ flash(err.message); }
 });
 
+/* ================= quản lý kết nối MCP ================= */
+// Xem mọi MCP, ai đang dùng, trạng thái; kiểm tra lại; kết nối lại (app mở cửa sổ `claude mcp login`). Server tự kiểm tra mỗi 30 phút.
+let mcpmTimer = null;
+function openMcpM(){ $('mcpRoot').hidden = false; SFX.play('open'); $('mcpBody').dataset.h = ''; mcpmRender(); mcpmLoad(); clearInterval(mcpmTimer); mcpmTimer = setInterval(mcpmLoad, 3000); $('mcpClose').focus(); }
+function closeMcpM(){ if ($('mcpRoot').hidden) return; $('mcpRoot').hidden = true; clearInterval(mcpmTimer); SFX.play('close'); }
+async function mcpmLoad(){ try { mcpData = await api('GET', '/api/mcp'); } catch (e) { mcpData = { list: [], error: e.message }; } mcpmRender(); }
+function mcpmRender(){
+  const d = mcpData || { busy: true, list: [] }, list = d.list || [];
+  const cnt = st => list.filter(x => x.status === st).length;
+  const ord = { fail: 0, auth: 1, off: 2, ok: 3 };
+  const rows = [...list].sort((a, b) => (ord[a.status] - ord[b.status]) || a.name.localeCompare(b.name)).map(x => {
+    const use = [...(x.agents || []).map(id => (byId[id] || {}).name || id), ...(x.flows || []).map(f => 'quy trình ' + f)];
+    const bad = x.status === 'auth' || x.status === 'fail';
+    const when = x.status === 'ok' ? (x.since ? 'kết nối từ ' + dateLabel(x.since) : '') : x.lastOk ? 'kết nối được lần cuối ' + dateLabel(x.lastOk) : 'chưa kết nối được lần nào';
+    return `<div class="mcpm-row ${x.status}">
+      <i>${mcpLogo(x.name).svg}</i>
+      <div class="nm"><b>${esc(x.name.replace(/^claude\.ai /, ''))}</b><small>${/^claude\.ai /.test(x.name) ? 'Connector claude.ai' : 'MCP cài trên máy'} · ${use.length ? 'dùng bởi ' + esc(use.join(', ')) : 'chưa ai dùng'}</small></div>
+      <div class="mst"><span class="mpill ${x.status}">${esc(x.label)}</span><small>${esc(when)}</small></div>
+      <div class="act">${x.login ? '<span class="wait">Đang chờ bạn đăng nhập trên trình duyệt…</span>' : ''}<button type="button" class="btn small${bad ? ' primary' : ''}" data-mcpm-login="${esc(x.name)}">${bad ? 'Kết nối lại' : 'Đăng nhập lại'}</button></div>
+    </div>`; }).join('');
+  const sug = mcpSuggest(list).map(x => `<div class="mcpm-row sug"><i>${mcpLogo(x.name).svg}</i><div class="nm"><b>${esc(x.name.replace(/^claude\.ai /, ''))}</b><small>${esc(x.how)}</small></div><div class="mst"><span class="mpill off">Chưa kết nối</span></div><div class="act"></div></div>`).join('');
+  const h = `<div class="mcpm-sum">
+      <div class="c ok"><b>${cnt('ok')}</b>Đã kết nối</div><div class="c auth"><b>${cnt('auth')}</b>Cần đăng nhập</div><div class="c fail"><b>${cnt('fail')}</b>Lỗi kết nối</div>
+      <div class="c meta">${d.busy ? '<b>…</b>Đang kiểm tra' : `<b>${d.at ? hhmm(d.at) : '-'}</b>Kiểm tra lần cuối`}<small>Tự kiểm tra mỗi 30 phút. MCP đang tốt mà mất kết nối thì báo ở chuông.</small></div></div>
+    <div class="mcpm-list">${rows || `<div class="hint">${d.busy ? 'Đang đọc MCP trên máy (khoảng 30 giây)…' : esc(mcpErrText(d.error) || 'Chưa có MCP nào.')}</div>`}</div>
+    <p class="hint">Kết nối lại: app mở một cửa sổ chạy <code>claude mcp login</code>, trình duyệt hiện trang đăng nhập của dịch vụ. Đăng nhập xong, app tự kiểm tra lại trong vài phút. Connector claude.ai cũng bật hoặc kết nối lại được ở trang claude.ai Connectors.</p>
+    ${sug ? `<h4>Có thể kết nối thêm</h4><div class="mcpm-list">${sug}</div>` : ''}`;
+  if ($('mcpBody').dataset.h !== h){ $('mcpBody').innerHTML = h; $('mcpBody').dataset.h = h; }
+  $('mcpCheck').disabled = !!d.busy;
+}
+function renderMcpDot(){ const b = (S.mcp && S.mcp.bad) || 0, el = $('mcpDot'); el.hidden = !b; el.textContent = b || ''; $('mcpBtn').title = b ? `${b} MCP cần kết nối lại` : 'Quản lý kết nối MCP: kiểm tra, kết nối lại'; }
+$('mcpBtn').onclick = openMcpM;
+$('mcpClose').onclick = closeMcpM; $('mcpBg').onclick = closeMcpM;
+$('mcpCheck').onclick = async () => { SFX.play('click'); try { await api('POST', '/api/mcp/refresh'); } catch (e) {} mcpData = { ...(mcpData || {}), busy: true }; mcpmRender(); };
+$('mcpBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-mcpm-login]'); if (!b) return;
+  try { mcpData = await api('POST', '/api/mcp/login', { name: b.dataset.mcpmLogin }); SFX.play('click'); mcpmRender(); note('Đã mở cửa sổ đăng nhập. Đăng nhập trên trình duyệt, xong app tự kiểm tra lại.'); }
+  catch (er) { SFX.play('error'); flash(er.message); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mcpRoot').hidden) closeMcpM(); });
+
 /* ================= quy trình (workflow) ================= */
 // Sơ đồ nút + dây: kéo nút để sắp xếp, kéo chấm bên phải một nút sang nút khác để nối dây. Server: /api/workflows.
 let WF = { workflows: [], runs: [] }, wfSel = null, wfDraft = null, wfDirty = false, wfPickN = null, wfMode = 'ed', wfTimer = null, wfMsg = '', wfMsgErr = false, wfDrag = null, wfFlowSig = '';
@@ -2430,6 +2671,8 @@ const wfW = n => n.type === 'if' ? 64 : WF_W;   // nút Điều kiện là hình
 const wfPortX = (n, port) => n.type === 'if' ? 48 : WF_W;
 /* logo dịch vụ MCP: vẽ bằng SVG ngay trong trang, không tải từ mạng */
 const MCP_LOGOS = [
+  [/^claude\b|meetings/i, '#D97757', '<rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#D97757"/><path d="M12 6v12M6 12h12M7.8 7.8l8.4 8.4M16.2 7.8l-8.4 8.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'],
+  [/salesforce/i, '#00A1E0', '<path d="M9.5 6.5a3.6 3.6 0 0 1 5.6.8 4 4 0 0 1 5.4 3.8 3.8 3.8 0 0 1-3.8 3.8h-.3a3.2 3.2 0 0 1-4.7 1.8 3.6 3.6 0 0 1-6.4-.4H5a3.3 3.3 0 0 1-.6-6.5 3.6 3.6 0 0 1 5.1-3.3z" fill="#00A1E0"/>'],
   [/notion/i, '#ffffff', '<rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="#fff" stroke="#111" stroke-width="1.6"/><path d="M8 17V7l8 10V7" stroke="#111" stroke-width="2.4" fill="none" stroke-linejoin="round"/>'],
   [/gmail|e-?mail|\bmail/i, '#EA4335', '<rect x="2" y="5" width="20" height="14" rx="2" fill="#fff"/><path d="M2 7v12h4v-8.5z" fill="#4285F4"/><path d="M22 7v12h-4v-8.5z" fill="#34A853"/><path d="M2.5 6.2 12 13.4l9.5-7.2" stroke="#EA4335" stroke-width="2.6" fill="none" stroke-linejoin="round"/>'],
   [/youtube/i, '#FF0000', '<rect x="1.5" y="5" width="21" height="14" rx="4.5" fill="#FF0000"/><path d="M10 9v6l5.2-3z" fill="#fff"/>'],
@@ -2737,12 +2980,21 @@ const MCP_SUGGEST = [
   { name: 'claude.ai Slack', how: 'claude.ai: Cài đặt → Connectors → Slack' },
   { name: 'claude.ai Canva', how: 'claude.ai: Cài đặt → Connectors → Canva' },
 ];
+// tab Công việc: ứng dụng công ty hay dùng (tuỳ công ty có bật trong Claude công ty hay không, chưa kiểm chứng)
+const MCP_SUGGEST_CV = [
+  { name: 'claude.ai Microsoft 365', how: 'Outlook (mail, lịch), Teams, SharePoint, OneDrive. claude.ai tài khoản công ty: Cài đặt → Connectors → Microsoft 365; có thể cần quản trị viên Claude công ty bật' },
+  { name: 'claude.ai Atlassian', how: 'Jira, Confluence. claude.ai tài khoản công ty: Cài đặt → Connectors → Atlassian, đăng nhập Atlassian công ty' },
+  { name: 'claude.ai Slack', how: 'claude.ai tài khoản công ty: Cài đặt → Connectors → Slack' },
+  { name: 'claude.ai GitHub', how: 'claude.ai tài khoản công ty: Cài đặt → Connectors → GitHub' },
+  { name: 'claude.ai Figma', how: 'claude.ai tài khoản công ty: Cài đặt → Connectors → Figma' },
+];
+const mcpSugList = () => TAB === 'cong-viec' ? MCP_SUGGEST_CV : MCP_SUGGEST;
 const mcpKey = n => { const nm = String(n).replace(/^claude\.ai /i, ''); const m = MCP_LOGOS.find(x => x[0].test(nm)); return m ? String(m[0]) : nm.toLowerCase(); };
-const mcpSuggest = list => MCP_SUGGEST.filter(x => !list.some(y => mcpKey(y.name) === mcpKey(x.name)));
+const mcpSuggest = list => mcpSugList().filter(x => !list.some(y => mcpKey(y.name) === mcpKey(x.name)));
 const mcpErrText = e => e && /404/.test(e) ? 'App đang chạy bản cũ nên chưa đọc được MCP. Tắt rồi mở lại app (start.cmd).' : e;
 function wfMcpOptions(cur){
   const d = mcpData || { busy: true, list: [] }, list = d.list || [];
-  const names = [...new Set([...list.map(x => x.name), ...(cur && !MCP_SUGGEST.some(x => x.name === cur) ? [cur] : [])])];
+  const names = [...new Set([...list.map(x => x.name), ...(cur && !mcpSugList().some(x => x.name === cur) ? [cur] : [])])];
   const lab = n => { const x = list.find(y => y.name === n); return x ? x.label : (d.busy ? 'đang kiểm tra' : 'chưa kết nối'); };
   const sug = mcpSuggest(list);
   return `<option value="">${d.busy && !list.length ? 'Đang đọc MCP trên máy (khoảng 30 giây)…' : 'Chọn MCP'}</option>` +
@@ -2754,7 +3006,7 @@ function wfMcpHow(cur){   // dòng hướng dẫn dưới ô chọn MCP
   if (!cur) return '';
   const x = list.find(y => y.name === cur);
   if (x && x.status === 'ok') return '';
-  const s = MCP_SUGGEST.find(y => mcpKey(y.name) === mcpKey(cur));
+  const s = mcpSugList().find(y => mcpKey(y.name) === mcpKey(cur));
   if (x && x.status === 'auth') return `<p class="hint warn">${esc(cur)} cần đăng nhập lại${s ? ': ' + esc(s.how) : ''}.</p>`;
   if (d.busy || (!list.length && !d.error)) return '';
   return `<p class="hint warn">Chưa kết nối trên máy. ${s ? 'Cách kết nối: ' + esc(s.how) + '.' : 'Cài MCP này trong Claude Code hoặc kết nối trên claude.ai.'} Chạy khi chưa kết nối thì nút này báo lỗi, kết nối xong bấm "Làm lại". ${esc(mcpErrText(d.error) || '')}</p>`;
@@ -2970,9 +3222,19 @@ document.addEventListener('keydown', e => {
 }, true);
 
 /* ================= banner + loop ================= */
-let flashUntil = 0;
-function flash(msg){ SFX.play('error'); const el = $('banner'); el.hidden = false; el.className = 'banner'; el.innerHTML = `<b>${esc(msg)}</b>`; flashUntil = Date.now() + 4000; }
-function note(msg){ const el = $('banner'); el.hidden = false; el.className = 'banner ok'; el.innerHTML = `<b>${esc(msg)}</b>`; flashUntil = Date.now() + 5000; }
+let flashUntil = 0;   // giữ cho renderBanner; thông báo nhanh giờ là thẻ nổi nên không chặn banner nữa
+/* thông báo nhanh: thẻ nổi góc trên bên phải, tự ẩn, không đẩy bố cục */
+function toast(msg, kind, ms){
+  let box = $('toasts');
+  if (!box){ box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.append(box); }
+  const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg; t.title = 'Bấm để đóng';
+  const close = () => { t.classList.add('out'); setTimeout(() => t.remove(), 250); };
+  t.onclick = close; box.append(t);
+  while (box.children.length > 4) box.firstChild.remove();
+  setTimeout(close, ms);
+}
+function flash(msg){ SFX.play('error'); toast(msg, 'bad', 5000); }
+function note(msg){ toast(msg, 'ok', 3500); }
 function renderBanner(){
   if (Date.now() < flashUntil) return;
   const el = $('banner'); el.className = 'banner';
@@ -3021,8 +3283,12 @@ $('clBtn').addEventListener('click', e => e.currentTarget.dataset.act === 'check
 $('banner').addEventListener('click', e => { if (e.target.closest('[data-claude-login]')) claudeLogin(); });
 async function refresh(){
   try {
-    S = await api('GET', '/api/state');
-    loadSchAll();
+    S = await api('GET', '/api/state'); showModel();
+    if (S.only){   // bản chỉ một tab (ví dụ bản công ty): ẩn nút chuyển tab, khoá vào tab đó
+      document.querySelector('.worlds').hidden = true;
+      if (TAB !== S.only){ TAB = S.only; selected = coordId(); lastTaskSig = ''; layoutSig = ''; }
+    }
+    loadSchAll(); renderMcpDot();
     syncOffice(); renderBanner(); renderClaude(); renderTasks(); refreshPanel();
   } catch {
     const el = $('banner'); el.hidden = false; el.className = 'banner'; el.innerHTML = '<b>Mất kết nối tới server.</b><span>Kiểm tra cửa sổ Agent Co. server còn đang chạy không.</span>';

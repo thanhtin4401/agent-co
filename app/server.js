@@ -33,7 +33,12 @@ const GROUPS = {
   'cong-viec': { label: 'Công việc', coord: 'dieu-phoi-cv', brain: 'brain/cong-viec' },
 };
 const groupOf = a => (a && GROUPS[a.group]) ? a.group : 'ca-nhan';
-const COORD = { id: 'dieu-phoi', name: 'Minh', role: 'Điều phối', coordinator: true, group: 'ca-nhan',
+// Bản chỉ một tab: app chỉ hiện và cho dùng tab đó. Mặc định chỉ tab Cá nhân (tab Công việc đã tách sang bộ agent riêng, ẩn đi).
+// AGENTCO_ONLY=cong-viec: bản công ty. AGENTCO_ONLY=all: hiện lại cả hai tab.
+const ONLY_ENV = process.env.AGENTCO_ONLY || 'ca-nhan';
+const ONLY = GROUPS[ONLY_ENV] ? ONLY_ENV : null;
+const inTabs = g => !ONLY || g === ONLY;
+const COORD = { id: 'dieu-phoi', name: 'Minh', role: 'Trợ lý cá nhân', coordinator: true, group: 'ca-nhan',
   look: { shirt: '#8a5cc7', hair: '#2b1d14', skin: '#f1c9a0', pants: '#2f2a3a', acc: 'tie' }, keywords: [] };
 const COORD_CV = { id: 'dieu-phoi-cv', name: 'Hải', role: 'Điều phối', coordinator: true, group: 'cong-viec',
   look: { shirt: '#2f5f8a', hair: '#1f1a17', skin: '#e9bd94', pants: '#26304a', acc: 'tie' }, keywords: [] };
@@ -82,7 +87,7 @@ function coordIntro(a) {
   if (!a.coordinator) return '';
   return a.agent
     ? `Bạn là ${a.name}, người điều phối tab ${GROUPS[groupOf(a)].label}. Giao việc cho nhân viên trong đội của bạn nếu cần, rồi tổng hợp kết quả.\n\n`
-    : 'Bạn là Minh, người điều phối tab Cá nhân (xem CLAUDE.md). Giao việc cho subagent tab Cá nhân phù hợp nếu cần, rồi tổng hợp kết quả.\n\n';
+    : 'Bạn là Minh, trợ lý cá nhân của chủ (vai trong system prompt). Tự trả lời, nhắc việc từ sổ nhắc, hoặc giao việc cho subagent tab Cá nhân phù hợp rồi tổng hợp kết quả.\n\n';
 }
 function saveRegistry() {
   const strip = ({ agent, tools, ...rest }) => rest;
@@ -251,6 +256,9 @@ function usageSummary() {
   };
 }
 
+// Mô hình AI từng agent dùng ('' = mặc định của Claude Code). Haiku rẻ, nhanh; Opus mạnh, tốn token nhất.
+const MODELS = ['', 'haiku', 'sonnet', 'opus'];
+const modelOf = a => (a && MODELS.includes(a.model) ? a.model : '');
 async function runClaude({ agent, prompt, resume, onStart, onChild, kind = 'task' }) {
   const usageTag = { agent: agent.id, kind };
   if (!CLAUDE) return { ok: false, error: 'Không tìm thấy Claude Code CLI. Đặt biến CLAUDE_BIN trỏ tới claude.exe.' };
@@ -261,9 +269,19 @@ async function runClaude({ agent, prompt, resume, onStart, onChild, kind = 'task
   try {
     return await new Promise(resolve => {
       const allow = [...allowedOf(agent.tools || []), ...mcpOf(agent).map(mcpRule)];
-      const args = ['-p', '--output-format', 'stream-json', '--verbose'];
+      // tiết kiệm token: không nạp MCP của máy (chrome, docs...) và danh sách skill khi agent không cần
+      const args = ['-p', '--output-format', 'stream-json', '--verbose', '--disable-slash-commands'];
+      if (!mcpOf(agent).length) args.push('--strict-mcp-config');
       if (allow.length) args.push('--allowedTools', allow.join(','));
       if (agent.agent) args.push('--agent', agent.agent);
+      else {
+        const pf = buildMinhPrompt(); if (pf) args.push('--append-system-prompt-file', pf);
+        // chỉ nạp định nghĩa công cụ Minh dùng (đủ bộ mặc định tốn thêm khoảng 23k token mỗi lần gọi)
+        const names = [...new Set((agent.tools || []).map(t => t.replace(/\(.*$/, '')).filter(t => t !== 'Task'))];
+        if (names.length) args.push('--tools', names.join(','));
+      }
+      if (!resume) prompt = preloadContext(agent) + prompt;
+      if (modelOf(agent)) args.push('--model', modelOf(agent));
       if (resume) args.push('--resume', resume);
       const child = spawn(CLAUDE, args, { cwd: ROOT, shell: CLAUDE_SHELL, windowsHide: true });
       if (onChild) onChild(child);
@@ -430,8 +448,10 @@ async function pumpChat(id) {
   delete chatRun[id];
   saveChat(id);
   if (!run.stopped) {
-    const q = batch[batch.length - 1].text;
-    notify({ kind: 'chat', agent: id, status: pending.error ? 'error' : 'done', title: q });
+    const auto = batch.find(m => m.auto), autoLabel = auto && CHECKIN[auto.auto] ? CHECKIN[auto.auto].label : null;
+    const q = autoLabel ? `Tự ghé: ${autoLabel} · ${firstLine(pending.text)}` : batch[batch.length - 1].text;
+    notify({ kind: autoLabel ? 'checkin' : 'chat', agent: id, status: pending.error ? 'error' : 'done', title: q });
+    if (autoLabel && !pending.error) toast(`${agent.name} · ${autoLabel}`, firstLine(pending.text) || 'Mở app để xem.');
     pumpChat(id);
   }
 }
@@ -475,7 +495,7 @@ const pickR = arr => arr[Math.floor(Math.random() * arr.length)];
 /* ---------- khung agent chuẩn (agents/_shared + agents/<id>/AGENT.md) ----------
    Nguồn sự thật của mỗi agent là agents/<id>/AGENT.md. File .claude/agents/<id>.md mà Claude Code đọc
    được app SINH LẠI từ CONSTITUTION.md + AGENT.md (lúc khởi động, khi tạo agent và trước mỗi lượt chạy).
-   Minh (dieu-phoi) không có file .claude: CLAUDE.md import thẳng CONSTITUTION và AGENT.md của Minh. */
+   Minh (dieu-phoi) không có file .claude: app ghép CONSTITUTION + AGENT.md của Minh vào data/minh-prompt.md (buildMinhPrompt). */
 const SHARED = path.join(ROOT, 'agents', '_shared');
 const agentDir = id => path.join(ROOT, 'agents', id);
 const readText = f => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } };
@@ -507,7 +527,8 @@ function buildAgentPrompt(a) {
   const out = `---
 name: ${a.id}
 description: ${desc}
-tools: ${fmTools}
+tools: ${fmTools}${modelOf(a) ? `
+model: ${modelOf(a)}` : ''}
 ---
 <!-- File SINH TỰ ĐỘNG bởi app từ agents/_shared/CONSTITUTION.md + agents/${a.id}/AGENT.md. Sửa AGENT.md, đừng sửa file này. -->
 
@@ -527,6 +548,31 @@ ${body.trim()}
   if (!a.coordinator) a.tools = tools.split(',').map(s => s.trim()).filter(Boolean);
   return true;
 }
+// Minh không có file .claude/agents: app ghép CONSTITUTION + AGENT.md của Minh vào data/minh-prompt.md,
+// gắn bằng --append-system-prompt-file. CLAUDE.md không import nữa để nhân viên khỏi nạp trùng (~20 KB mỗi lần gọi).
+function buildMinhPrompt() {
+  const cons = readText(path.join(SHARED, 'CONSTITUTION.md')), parsed = readAgentMd(COORD.id);
+  if (!cons || !parsed) return null;
+  const out = `# QUY ĐỊNH CHUNG\nThông số: \`<id>\` = \`${COORD.id}\`, \`<bo-nao>\` = \`${GROUPS['ca-nhan'].brain}\`.\n\n${cons.trim()}\n\n---\n\n# VAI MINH (agents/${COORD.id}/AGENT.md)\n\n${parsed.body.trim()}\n`;
+  const f = path.join(DATA, 'minh-prompt.md');
+  if (readText(f) !== out) fs.writeFileSync(f, out);
+  return 'data/minh-prompt.md';   // đường dẫn tương đối (cwd = ROOT), tránh lỗi khoảng trắng khi chạy qua shell
+}
+
+// Nạp sẵn các file C3 bắt agent đọc đầu mỗi lần làm việc vào lượt đầu của phiên:
+// agent khỏi tốn 1 đến 2 vòng gọi công cụ, mỗi vòng gửi lại toàn bộ ngữ cảnh.
+function preloadContext(a) {
+  const G = GROUPS[groupOf(a)] || GROUPS['ca-nhan'], dir = `agents/${a.id}`;
+  const files = [`${G.brain}/canon.md`, `${dir}/LESSONS.md`, `${dir}/memory.md`];
+  if (a.id === COORD.id) files.push(`${dir}/reminders.md`, `${dir}/thoi-quen.md`);
+  const parts = files.map(rel => {
+    const t = readText(path.join(ROOT, rel));
+    return t && t.trim() ? `### ${rel}\n${t.trim()}` : null;
+  }).filter(Boolean);
+  if (!parts.length) return '';
+  return `<boi-canh-nap-san>\nApp đã nạp sẵn các file dưới đây (bản mới nhất lúc bắt đầu phiên). KHÔNG Read lại chúng; chỉ đọc thêm knowledge/ hay file khác khi việc thật sự cần.\n\n${parts.join('\n\n')}\n</boi-canh-nap-san>\n\n`;
+}
+
 function syncAgentPrompts() { for (const a of AGENTS) { try { buildAgentPrompt(a); } catch (e) { console.error('build', a.id, e.message); } } }
 
 // REGISTRY.md: danh mục duy nhất mọi agent, sinh từ agents.json + front matter AGENT.md
@@ -640,7 +686,7 @@ function syncClaudeMd() {
   if (md != null) {
     const coordName = g => (byId[GROUPS[g].coord] || {}).name || GROUPS[g].coord;
     const block = `<!-- AGENTS:START (tự động cập nhật bởi app, đừng sửa tay) -->\n` +
-      Object.entries(GROUPS).map(([g, G]) => `**Tab ${G.label}** (điều phối: ${coordName(g)} \`${G.coord}\`, bộ não: \`${G.brain}/\`)\n\n${teamTable(g)}`).join('\n\n') +
+      Object.entries(GROUPS).filter(([g]) => inTabs(g)).map(([g, G]) => `**Tab ${G.label}** (${g === 'ca-nhan' ? 'trợ lý cá nhân' : 'điều phối'}: ${coordName(g)} \`${G.coord}\`, bộ não: \`${G.brain}/\`)\n\n${teamTable(g)}`).join('\n\n') +
       `\n<!-- AGENTS:END -->`;
     if (/<!-- AGENTS:START[\s\S]*?<!-- AGENTS:END -->/.test(md)) md = md.replace(/<!-- AGENTS:START[\s\S]*?<!-- AGENTS:END -->/, block);
     else md = md.replace(/\| Subagent[^\n]*\n\|[-| ]+\|\n(?:\|[^\n]*\|\n?)+/, block + '\n');
@@ -778,7 +824,7 @@ let schedules = readJSON(SCHED_FILE, []);
 const saveSchedules = () => writeJSON(SCHED_FILE, schedules);
 const CATCH_UP_MS = 3 * 3600e3;   // máy tắt lúc đến giờ: bật lại trong 3 tiếng thì vẫn chạy bù
 function createTask(agentId, text, extra = {}) {
-  const agent = byId[agentId] ? agentId : 'dieu-phoi';
+  const agent = byId[agentId] && inTabs(groupOf(byId[agentId])) ? agentId : GROUPS[ONLY || 'ca-nhan'].coord;
   const id = (tasks.reduce((m, t) => Math.max(m, t.id), 0) || 0) + 1;
   const t = { id, text, agent, agentName: byId[agent].name, agentRole: byId[agent].role, group: groupOf(byId[agent]), status: 'queued', createdAt: now(), ...extra };
   tasks.push(t); saveTasks(); runTask(t);
@@ -828,6 +874,116 @@ function scheduleTick() {
   }
 }
 const scheduleView = s => ({ ...s, agentName: (byId[s.agent] || {}).name || s.agent, next: nextRun(s) });
+
+/* ---------- Minh chủ động: chuông đúng giờ + tự ghé ----------
+   1) Chuông: mỗi phút đọc agents/dieu-phoi/reminders.md, mục có giờ đến hạn thì reo chuông trong app + thông báo Windows.
+      Không gọi AI. Mục lặp: ngày đầu dòng là lần đến hạn kế tiếp; Minh dời ngày khi chủ báo xong.
+   2) Tự ghé: các mốc trong mục "## Minh tự ghé" của agents/dieu-phoi/thoi-quen.md (dòng "- HH:MM | lap | sang/trua/toi").
+      Đến giờ app tự gửi một tin nhắn ẩn vào chat Minh; Minh trả lời như nhắn trước cho chủ. */
+const REMIND_MD = path.join(ROOT, 'agents', COORD.id, 'reminders.md');
+const HABIT_MD = path.join(ROOT, 'agents', COORD.id, 'thoi-quen.md');
+const PROACTIVE_FILE = path.join(DATA, 'minh-proactive.json');   // { date, fired: [...], checkins: { key: date } }
+let proactive = readJSON(PROACTIVE_FILE, { date: null, fired: [], checkins: {} });
+const saveProactive = () => writeJSON(PROACTIVE_FILE, proactive);
+const REMIND_CATCH_UP_MS = 2 * 3600e3;
+const DOW = { CN: 0, T2: 1, T3: 2, T4: 3, T5: 4, T6: 5, T7: 6 };
+function lapMatch(lap, d) {
+  const l = String(lap || 'khong').trim().toLowerCase(), dow = d.getDay();
+  if (l === 'khong' || l === 'hang-ngay') return true;
+  if (l === 'ngay-thuong') return dow >= 1 && dow <= 5;
+  if (l === 'cuoi-tuan') return dow === 0 || dow === 6;
+  let m = l.match(/^hang-tuan\s+(.+)$/);
+  if (m) return m[1].toUpperCase().split(/[\s,]+/).some(x => DOW[x] === dow);
+  m = l.match(/^hang-thang\s+(\d{1,2})$/);
+  if (m) return Number(m[1]) === d.getDate();
+  return false;
+}
+function mdSection(md, title) {
+  const lines = String(md || '').split(/\r?\n/), out = [];
+  let on = false;
+  for (const ln of lines) {
+    if (/^##\s/.test(ln)) { on = ln.replace(/^##\s+/, '').trim().toLowerCase() === title.toLowerCase(); continue; }
+    if (on) out.push(ln);
+  }
+  return out;
+}
+function parseReminders(md) {
+  return mdSection(md, 'Đang chờ').map(ln => ln.match(/^\s*-\s*\[ \]\s*(\d{4}-\d{2}-\d{2})(?:\s+(\d{2}:\d{2}))?\s*\|\s*(.+?)\s*\|\s*lap:\s*([^|]+?)\s*(?:\|.*)?$/))
+    .filter(Boolean).map(m => ({ date: m[1], time: m[2] || null, text: m[3], lap: m[4] }));
+}
+function parseCheckins(md) {
+  return mdSection(md, 'Minh tự ghé').map(ln => ln.match(/^\s*-\s*(\d{2}:\d{2})\s*\|\s*([^|]+?)\s*\|\s*(sang|trua|toi)\s*$/i))
+    .filter(Boolean).map(m => ({ time: m[1], lap: m[2], kind: m[3].toLowerCase() }));
+}
+const atTime = (hhmm, d = new Date()) => { const [h, m] = hhmm.split(':').map(Number); const t = new Date(d); t.setHours(h, m, 0, 0); return t.getTime(); };
+// Thông báo Windows (toast). Chuỗi đi qua biến môi trường, script mã hoá base64: không lo ký tự đặc biệt.
+function toast(title, body) {
+  if (process.platform !== 'win32' || process.env.AGENTCO_NO_TOAST) return;
+  const ps = [
+    '[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null',
+    '[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null',
+    '$x = New-Object Windows.Data.Xml.Dom.XmlDocument',
+    '$x.LoadXml(\'<toast activationType="protocol" launch="\' + $env:AC_URL + \'"><visual><binding template="ToastGeneric"><text></text><text></text></binding></visual><audio src="ms-winsoundevent:Notification.Reminder"/></toast>\')',
+    '$n = $x.GetElementsByTagName("text")',
+    '$n.Item(0).AppendChild($x.CreateTextNode($env:AC_T)) | Out-Null',
+    '$n.Item(1).AppendChild($x.CreateTextNode($env:AC_B)) | Out-Null',
+    '$app = "{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe"',
+    '[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($app).Show([Windows.UI.Notifications.ToastNotification]::new($x))',
+  ].join('\n');
+  try {
+    const ch = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')],
+      { env: { ...process.env, AC_T: String(title).slice(0, 120), AC_B: String(body).slice(0, 240), AC_URL: `http://localhost:${PORT}` }, windowsHide: true, stdio: 'ignore' });
+    ch.on('error', e => console.error('toast', e.message));
+  } catch (e) { console.error('toast', e.message); }
+}
+function rollProactiveDay(today) {
+  if (proactive.date !== today) { proactive.date = today; proactive.fired = []; }
+  proactive.checkins = proactive.checkins || {};
+}
+function remindTick() {
+  const n = new Date(), today = localDate(n);
+  rollProactiveDay(today);
+  let changed = false;
+  for (const r of parseReminders(readText(REMIND_MD))) {
+    if (!r.time || r.date > today) continue;
+    const once = r.lap.trim().toLowerCase() === 'khong';
+    if (once ? r.date !== today : !lapMatch(r.lap, n)) continue;
+    const due = atTime(r.time, n);
+    if (n.getTime() < due || n.getTime() - due > REMIND_CATCH_UP_MS) continue;
+    const key = r.time + '|' + r.text;
+    if (proactive.fired.includes(key)) continue;
+    proactive.fired.push(key); changed = true;
+    notify({ kind: 'remind', agent: COORD.id, status: 'done', title: `${r.time} · ${r.text}` });
+    toast(`Minh nhắc · ${r.time}`, r.text);
+  }
+  if (changed) saveProactive();
+}
+const CHECKIN = {
+  sang: { label: 'bản tin sáng', how: 'Làm bản tin sáng (mục 4 Quy trình riêng).' },
+  trua: { label: 'hỏi nhanh buổi trưa', how: 'Hỏi nhanh buổi trưa (mục Tự ghé).' },
+  toi:  { label: 'tổng kết ngày', how: 'Tổng kết ngày (mục Tự ghé).' },
+};
+function runCheckin(c) {
+  const k = CHECKIN[c.kind];
+  const text = `[Minh tự ghé ${c.time} · ${k.label}] Lượt tự động do app gọi đúng giờ, chủ chưa nhắn gì. ` +
+    `Hôm nay ${localDate()} (${['Chủ nhật', 'thứ 2', 'thứ 3', 'thứ 4', 'thứ 5', 'thứ 6', 'thứ 7'][new Date().getDay()]}). ` +
+    `Read lại agents/dieu-phoi/reminders.md và agents/dieu-phoi/thoi-quen.md (bản mới nhất, không dùng bản nạp sẵn). ${k.how} Viết như chủ động nhắn cho chủ, ngắn.`;
+  chats[COORD.id].messages.push({ role: 'user', text, at: now(), queued: true, auto: c.kind });
+  saveChat(COORD.id); pumpChat(COORD.id);
+}
+function checkinTick() {
+  if (!CLAUDE || !byId[COORD.id]) return;
+  const n = new Date(), today = localDate(n);
+  rollProactiveDay(today);
+  for (const c of parseCheckins(readText(HABIT_MD))) {
+    if (!lapMatch(c.lap, n)) continue;
+    const due = atTime(c.time, n), key = c.kind + '@' + c.time;
+    if (n.getTime() < due || n.getTime() - due > CATCH_UP_MS || proactive.checkins[key] === today) continue;
+    proactive.checkins[key] = today; saveProactive();
+    runCheckin(c);
+  }
+}
+const firstLine = t => (String(t || '').replace(/```[\s\S]*?```/g, '').split(/\r?\n/).map(s => s.replace(/[*_#>`]/g, '').trim()).find(Boolean) || '').slice(0, 200);
 
 /* ---------- quy trình (workflow) ---------- */
 // Một quy trình = sơ đồ nút + dây (giống n8n). Loại nút:
@@ -1155,32 +1311,75 @@ function mcpPrefix(name) { return 'mcp__' + String(name).replace(/[^a-zA-Z0-9_-]
 function mcpRule(name) { return mcpPrefix(name) + '__*'; }
 function mcpOf(a) { return (a && Array.isArray(a.mcp)) ? a.mcp : []; }
 const MCP = { list: null, at: null, busy: false, error: null };
+const MCP_FILE = path.join(DATA, 'mcp-status.json');
+const mcpHist = readJSON(MCP_FILE, {});   // tên MCP → { status, since, lastOk }
+const mcpLogin = {};                       // tên MCP → lúc bắt đầu đăng nhập lại
+const MCP_CHECK_MS = 30 * 60e3;            // tự kiểm tra kết nối mỗi 30 phút (phiên đăng nhập MCP có thể hết hạn)
+// Kết nối lại: mở cửa sổ chạy `claude mcp login <tên>` (CLI tự mở trình duyệt để đăng nhập), rồi kiểm tra lại vài lần
+function mcpStartLogin(name) {
+  if (!CLAUDE) throw Object.assign(new Error('Không tìm thấy Claude Code CLI.'), { code: 409 });
+  if (!(MCP.list || []).some(x => x.name === name)) throw Object.assign(new Error('Không thấy MCP này trên máy. Bấm "Kiểm tra lại" trước.'), { code: 404 });
+  if (process.platform === 'win32')
+    spawn('cmd.exe', ['/c', 'start', 'MCP login', 'cmd', '/k', CLAUDE, 'mcp', 'login', name], { cwd: ROOT, detached: true, stdio: 'ignore' }).unref();
+  else spawn(CLAUDE, ['mcp', 'login', name], { cwd: ROOT, detached: true, stdio: 'ignore' }).unref();
+  mcpLogin[name] = now();
+  for (const s of [25, 60, 120, 240]) setTimeout(refreshMcp, s * 1000);
+}
 function refreshMcp() {
   if (!CLAUDE || MCP.busy) return;
   MCP.busy = true;
   let out = '';
   const ch = spawn(CLAUDE, ['mcp', 'list'], { cwd: ROOT, shell: CLAUDE_SHELL, windowsHide: true });
   const timer = setTimeout(() => killTree(ch), 120000);
-  ch.stdout.on('data', d => out += d); ch.stderr.on('data', d => out += d);
+  const bufs = []; ch.stdout.on('data', d => bufs.push(d)); ch.stderr.on('data', d => bufs.push(d));   // ghép buffer rồi mới giải mã, tránh vỡ ký tự nhiều byte
   ch.on('error', e => { clearTimeout(timer); MCP.busy = false; MCP.error = e.message; });
   ch.on('close', () => {
     clearTimeout(timer); MCP.busy = false; MCP.at = now();
+    out = Buffer.concat(bufs).toString('utf8');
     const list = [];
     for (const line of out.split(/\r?\n/)) {
       const i = line.indexOf(': ');
       if (i < 1) continue;
       const sm = line.slice(i + 2).match(/^.* - (\S)\s*(.*)$/);
       if (!sm) continue;
-      const status = /[✔✓]/.test(sm[1]) ? 'ok' : sm[1] === '!' ? 'auth' : /[✘✗×]/.test(sm[1]) ? 'fail' : 'off';
+      // xét theo chữ trạng thái trước: ký hiệu ✔ ! ✘ có thể bị đọc sai mã hoá trên Windows
+      const tail = line.slice(line.lastIndexOf(' - ') + 3);
+      const status = /\bconnected\b/i.test(tail) && !/not connected|disconnected/i.test(tail) ? 'ok'
+        : /auth/i.test(tail) ? 'auth' : /fail|error|timed out|timeout/i.test(tail) ? 'fail'
+        : /[✔✓]/.test(sm[1]) ? 'ok' : sm[1] === '!' ? 'auth' : /[✘✗×]/.test(sm[1]) ? 'fail' : 'off';
       const name = line.slice(0, i).trim();
       if (/[,#\n]/.test(name)) continue;
       list.push({ name, status, label: { ok: 'Đã kết nối', auth: 'Cần đăng nhập', fail: 'Lỗi kết nối', off: 'Chưa cấu hình' }[status] });
     }
+    // lịch sử trạng thái: từ lúc nào, lần cuối kết nối được; báo chuông khi MCP đang chạy tốt bị mất kết nối
+    const t = now();
+    for (const x of list) {
+      const h = mcpHist[x.name] || {};
+      if (h.status !== x.status) {
+        if (h.status === 'ok' && x.status !== 'ok') {
+          const user = AGENTS.find(a => mcpOf(a).includes(x.name) && inTabs(groupOf(a)));
+          notify({ kind: 'mcp', agent: user ? user.id : GROUPS[ONLY || 'ca-nhan'].coord, taskId: null, status: 'error',
+            title: `MCP ${x.name.replace(/^claude\.ai /, '')}: ${x.label.toLowerCase()}. Mở "Kết nối" để kết nối lại.` });
+        }
+        h.since = t;
+      }
+      h.status = x.status;
+      if (x.status === 'ok') { h.lastOk = t; delete mcpLogin[x.name]; }
+      mcpHist[x.name] = h;
+      x.since = h.since; x.lastOk = h.lastOk || null;
+    }
+    writeJSON(MCP_FILE, mcpHist);
     MCP.list = list; MCP.error = list.length ? null : 'Không đọc được danh sách MCP (claude mcp list).';
   });
 }
-const mcpView = () => ({ busy: MCP.busy, at: MCP.at, error: MCP.error,
-  list: (MCP.list || []).map(x => ({ ...x, agents: AGENTS.filter(a => mcpOf(a).includes(x.name)).map(a => a.id) })) });
+const mcpView = () => ({ busy: MCP.busy, at: MCP.at, error: MCP.error, every: MCP_CHECK_MS,
+  next: MCP.at ? new Date(Date.parse(MCP.at) + MCP_CHECK_MS).toISOString() : null,
+  list: (MCP.list || []).map(x => ({ ...x,
+    agents: AGENTS.filter(a => mcpOf(a).includes(x.name) && inTabs(groupOf(a))).map(a => a.id),
+    flows: workflows.filter(w => inTabs(w.group) && (w.nodes || []).some(n => n.type === 'mcp' && n.server === x.name)).map(w => w.name),
+    login: !!mcpLogin[x.name] && Date.now() - Date.parse(mcpLogin[x.name]) < 10 * 60e3 })) });
+// tóm tắt cho thanh trên cùng: số MCP đang có vấn đề
+const mcpBad = () => (MCP.list || []).filter(x => x.status === 'auth' || x.status === 'fail').length;
 const bumpVer = (v, part) => { const n = String(v || '1.0.0').split('.').map(Number); while (n.length < 3) n.push(0);
   if (part === 'major') return `${n[0] + 1}.0.0`; if (part === 'minor') return `${n[0]}.${n[1] + 1}.0`; return `${n[0]}.${n[1]}.${n[2] + 1}`; };
 function setAgentMcp(id, names) {
@@ -1239,14 +1438,14 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname;
   try {
     if (p === '/api/state' && req.method === 'GET') {
-      const agents = AGENTS.map(a => ({
+      const agents = AGENTS.filter(a => inTabs(groupOf(a))).map(a => ({
         id: a.id, name: a.name, role: a.role, look: a.look, slot: a.slot, coordinator: !!a.coordinator, group: groupOf(a),
         keywords: a.keywords || [], description: a.description || '', web: a.tools.includes('WebSearch'),
         running: tasks.filter(t => t.agent === a.id && (t.status === 'running' || t.status === 'queued')).length,
         chatting: chats[a.id].messages.some(m => m.pending),
-        context: chats[a.id].context || null, mcp: mcpOf(a),
+        context: chats[a.id].context || null, mcp: mcpOf(a), model: modelOf(a),
       }));
-      return send(res, 200, { agents, groups: Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, { label: g.label, coord: g.coord }])), tasks: [...tasks].reverse().map(({ wfInput, ...t }) => t), wfRuns: wfRuns.filter(r => r.status === 'running').map(r => ({ id: r.id, name: r.name, group: r.group })), claude: { found: !!CLAUDE, bin: CLAUDE, authError, auth: authView() }, notifs: notifs.slice(-40).reverse(), unread: notifs.filter(n => !n.read).length, parallel: MAX_PARALLEL, maxAgents: MAX_SLOTS, usage: usageSummary() });
+      return send(res, 200, { agents, only: ONLY, mcp: { bad: mcpBad(), at: MCP.at }, groups: Object.fromEntries(Object.entries(GROUPS).filter(([k]) => inTabs(k)).map(([k, g]) => [k, { label: g.label, coord: g.coord }])), tasks: [...tasks].reverse().map(({ wfInput, ...t }) => t), wfRuns: wfRuns.filter(r => r.status === 'running').map(r => ({ id: r.id, name: r.name, group: r.group })), claude: { found: !!CLAUDE, bin: CLAUDE, authError, auth: authView() }, notifs: notifs.slice(-40).reverse(), unread: notifs.filter(n => !n.read).length, parallel: MAX_PARALLEL, maxAgents: MAX_SLOTS, usage: usageSummary() });
     }
     if (p === '/api/notifications/read' && req.method === 'POST') {
       const b = await body(req); readNotif(b.id === 'all' ? 'all' : Number(b.id)); return send(res, 200, { ok: true });
@@ -1262,6 +1461,16 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/market/refresh' && req.method === 'POST') {
       if (marketBusy) return send(res, 409, { error: 'TV đang cập nhật.' });
       refreshMarket(); return send(res, 202, { ok: true });
+    }
+    let mm;
+    if ((mm = p.match(/^\/api\/agents\/([a-z0-9-]+)\/model$/)) && req.method === 'POST') {
+      const a = byId[mm[1]];
+      if (!a) return send(res, 404, { error: 'Không thấy agent này.' });
+      const b = await body(req), model = String(b.model || '');
+      if (!MODELS.includes(model)) return send(res, 400, { error: 'Mô hình không hợp lệ.' });
+      a.model = model || undefined;
+      saveRegistry(); if (a.agent) buildAgentPrompt(a);   // file .claude/agents có dòng model: để Minh giao việc cũng dùng đúng mô hình
+      return send(res, 200, { ok: true, model: modelOf(a) });
     }
     if (p === '/api/agents' && req.method === 'POST') {
       try { return send(res, 201, createAgent(await body(req))); }
@@ -1309,6 +1518,10 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/mcp' && req.method === 'GET') { if (!MCP.list && !MCP.busy) refreshMcp(); return send(res, 200, mcpView()); }
     if (p === '/api/mcp/refresh' && req.method === 'POST') { refreshMcp(); return send(res, 202, { ok: true }); }
+    if (p === '/api/mcp/login' && req.method === 'POST') {
+      try { mcpStartLogin(String((await body(req)).name || '')); return send(res, 202, mcpView()); }
+      catch (e) { return send(res, e.code || 500, { error: e.message }); }
+    }
     if ((m = p.match(/^\/api\/agents\/([a-z0-9-]+)\/mcp$/)) && req.method === 'POST') {
       try { const a = setAgentMcp(m[1], (await body(req)).mcp); return send(res, 200, { id: a.id, mcp: mcpOf(a) }); }
       catch (e) { return send(res, e.code || 500, { error: e.message }); }
@@ -1318,7 +1531,8 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/workflows' && req.method === 'POST') {
       try {
         const b = await body(req);
-        const w = cleanWorkflow({ group: 'ca-nhan', trigger: null, ...b });
+        const w = cleanWorkflow({ group: ONLY || 'ca-nhan', trigger: null, ...b });
+        if (!inTabs(w.group)) throw bad('Bản này chỉ dùng tab ' + GROUPS[ONLY].label + '.');
         if (!w.name || !w.nodes) throw bad('Thiếu tên hoặc sơ đồ.');
         w.id = (workflows.reduce((mx, x) => Math.max(mx, x.id), 0) || 0) + 1; w.createdAt = now(); if (w.trigger) w.trigSetAt = now();
         workflows.push(w); saveWorkflows();
@@ -1450,7 +1664,11 @@ setTimeout(marketTick, 5000);
 setInterval(marketTick, 30 * 60 * 1000);
 setTimeout(scheduleTick, 8000);
 setInterval(scheduleTick, 60 * 1000);
+setTimeout(() => { remindTick(); checkinTick(); }, 10000);
+setInterval(() => { try { remindTick(); checkinTick(); } catch (e) { console.error('proactive', e.message); } }, 60 * 1000);
 setTimeout(workflowTick, 9000);
+setTimeout(refreshMcp, 20000);           // kiểm tra MCP lúc mở app, rồi mỗi 30 phút
+setInterval(refreshMcp, MCP_CHECK_MS);
 setInterval(workflowTick, 60 * 1000);
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Agent Co. đang chạy: http://localhost:${PORT}`);

@@ -4,16 +4,18 @@
 
 | Mã | Tên | Tab | Vai trò | Phiên bản | Cấp | Phụ trách | Trạng thái | Chuyển giao tới |
 |---|---|---|---|---|---|---|---|---|
-| `dieu-phoi` | Minh | Cá nhân | Điều phối | 1.1.0 | 1 | Chủ | dang-chay | tai-chinh, marketing, hoc-tap, tin-tuc, sale, chu |
+| `dieu-phoi` | Minh | Cá nhân | Trợ lý cá nhân | 2.2.0 | 1 | Chủ | dang-chay | tai-chinh, marketing, hoc-tap, tin-tuc, sale, chu |
 | `dieu-phoi-cv` | Hải | Công việc | Điều phối | 1.0.1 | 1 | Chủ | dang-chay | senior-ba, developer, tim-viec-lam, chu |
 | `tai-chinh` | Ngân | Cá nhân | Nhân viên tài chính | 1.0.0 | 1 | Chủ | dang-chay | dieu-phoi, chu |
 | `marketing` | Mai | Cá nhân | Nhân viên social marketing | 1.0.0 | 1 | Chủ | dang-chay | dieu-phoi, chu |
-| `hoc-tap` | Khoa | Cá nhân | Nhân viên học tập | 1.0.0 | 1 | Chủ | dang-chay | dieu-phoi, chu |
+| `hoc-tap` | Khoa | Cá nhân | Thư viện | 2.0.0 | 1 | Chủ | dang-chay | dieu-phoi, chu |
 | `tin-tuc` | Tín | Cá nhân | Nhân viên cập nhật tin tức | 1.1.0 | 1 | Chủ | dang-chay | dieu-phoi, chu |
 | `senior-ba` | Hoa | Công việc | Senior BA | 1.0.0 | 1 | Chủ | dang-chay | dieu-phoi-cv, chu |
 | `tim-viec-lam` | Lan | Công việc | Tìm việc làm | 1.0.0 | 1 | Chủ | dang-chay | dieu-phoi-cv, chu |
 | `developer` | Tín | Công việc | Developer | 1.0.0 | 1 | Chủ | dang-chay | dieu-phoi-cv, chu |
 | `sale` | Dũng | Cá nhân | Nhân viên sale | 1.0.0 | 1 | Chủ | dang-chay | dieu-phoi, chu |
+| `hoi-linh-tinh` | Other | Cá nhân | Hỏi linh tinh | 1.0.0 | 1 | Chủ | thu-nghiem | dieu-phoi, chu |
+| `co-van-po` | Quỳnh | Cá nhân | Cố vấn PO | 1.0.0 | 1 | Chủ | thu-nghiem | dieu-phoi, chu |
 
 ## Cấp độ trưởng thành
 

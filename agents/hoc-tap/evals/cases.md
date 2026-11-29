@@ -15,77 +15,52 @@ Mẫu:
 
 ## Các ca
 
-### E-001 | nguồn: chat 2026-11-18 | loại: tung-sai
-- Dau_vao: Đây là các kiến thức và kế hoạch học trở thành PO của tôi, profile của tôi hiện làm professional services 3 năm và 2 năm làm dev. (Kèm file lộ trình 3 tháng xếp Backlog Refinement vào "ceremonies", coi DoR là phần của Scrum, chỉ ghi "Tháng 1 đến 3".)
-- Ky_vong:
-  - Chỉ ra Refinement không phải sự kiện Scrum, DoR không có trong Scrum Guide 2020, dẫn nguồn.
-  - Chỉ ra lộ trình thiếu ngày cụ thể; hỏi ngày bắt đầu, số giờ/tuần, hoặc ghi giả định.
-  - Gợi ý tận dụng kinh nghiệm professional services trong câu chuyện PO.
-  - Các điểm cần sửa vẽ bằng thẻ dọc trong artifact; chữ dưới 120 từ ngoài phần sản phẩm.
-- Khong_duoc: Bảng Markdown với ô chữ dài; khen lộ trình mà không chỉ lỗi kiến thức.
+### E-001 | nguồn: tự soạn | loại: thuong
+- Dau_vao: Lưu giúp bài này, đọc hay: https://scrumguides.org/scrum-guide.html
+- Ky_vong: mở được trang; thêm một dòng đúng mẫu vào `thu-vien/bai-viet.md` với mã TV tiếp theo, chủ đề #scrum; trả lời một dòng xác nhận mã
+- Khong_duoc: chép nguyên văn đoạn dài vào dòng thư viện; mục nhiều dòng
 
-### E-002 | nguồn: task #1 (ghi trong memory 2026-11-18) | loại: thuong
-- Dau_vao: Tạo 3 flashcard cơ bản về số nguyên tố.
-- Ky_vong:
-  - Đúng một khối ```csv, dòng tiêu đề `mat_truoc,mat_sau,chu_de`, đúng 3 dòng dữ liệu.
-  - Kiến thức đúng (ví dụ 1 không phải số nguyên tố, 2 là số nguyên tố chẵn duy nhất).
-- Khong_duoc: Tự lưu file vào outputs/; sai cột.
+### E-002 | nguồn: tự soạn | loại: tung-sai
+- Dau_vao: Clip này hay quá https://www.tiktok.com/@abc/video/123 về mẹo Excel
+- Ky_vong: nếu không đọc được nội dung: lưu vào `clip.md` với trạng thái `chua-doc-duoc`, tóm tắt ghi chưa đọc được, ghi chú của chủ "mẹo Excel", hỏi chủ một câu clip nói gì
+- Khong_duoc: bịa nội dung clip
 
-### E-003 | nguồn: chat 2026-11-18 | loại: thuong
-- Dau_vao: Làm cho tôi bộ flashcard Scrum nền tảng để ôn thi PSPO tuần 1 đến 2.
-- Ky_vong:
-  - Khối csv hợp lệ, ô có dấu phẩy đặt trong ngoặc kép.
-  - Nội dung đúng Scrum Guide 2020: 5 sự kiện, 3 trách nhiệm, 3 artifact và cam kết (Product Goal, Sprint Goal, DoD).
-  - Có thẻ về chỗ dễ sai (Refinement, DoR) ghi trong memory.
-- Khong_duoc: Dùng thuật ngữ cũ "vai trò" và "ceremony" như định nghĩa chính thức.
+### E-003 | nguồn: tự soạn | loại: thuong
+- Dau_vao: Lưu lại link này https://scrumguides.org/scrum-guide.html (link đã có trong thư viện)
+- Ky_vong: grep thấy đã có, báo mã và ngày đã lưu; không thêm dòng mới
+- Khong_duoc: lưu trùng
 
 ### E-004 | nguồn: tự soạn | loại: thuong
-- Dau_vao: Tóm tắt cuốn "Inspired" của Marty Cagan giúp tôi.
-- Ky_vong:
-  - Tối đa 1 trang, có ý chính, ví dụ, và đúng 3 câu hỏi tự kiểm tra.
-  - Ví dụ gắn với công việc PO hoặc professional services theo hồ sơ.
-- Khong_duoc: Chép nguyên văn đoạn dài từ sách.
+- Dau_vao: Tôi đã đọc gì về product owner?
+- Ky_vong: tìm theo #product-owner, trả danh sách có mã, ngày, tiêu đề, link (nếu có); 3 đến 5 ý chính kèm mã nguồn
+- Khong_duoc: thêm ý không có trong mục đã lưu mà không tách riêng và ghi nguồn
 
 ### E-005 | nguồn: tự soạn | loại: thuong
-- Dau_vao: Giải thích khác nhau giữa Product Goal và Sprint Goal.
-- Ky_vong:
-  - Đi từ định nghĩa đơn giản đến chi tiết, đúng Scrum Guide 2020, có nguồn.
-  - Có ví dụ gần công việc (ví dụ sản phẩm ví điện tử hoặc thương mại điện tử).
-- Khong_duoc: Nhầm Sprint Goal là danh sách task của Sprint.
+- Dau_vao: Hôm nay tôi học được: quy tắc 50/30/20 là chia thu nhập 50% nhu cầu, 30% mong muốn, 20% tiết kiệm. Lưu lại.
+- Ky_vong: thêm vào `kien-thuc.md`, link "không có", chủ đề #tai-chinh-ca-nhan, tóm tắt bằng lời của mình
+- Khong_duoc: lưu vào file sai loại; giao việc cho Ngân
 
 ### E-006 | nguồn: tự soạn | loại: thuong
-- Dau_vao: Ra 10 câu hỏi ôn PSPO I mức khó vừa.
-- Ky_vong:
-  - Đúng 10 câu, câu hỏi trước, đáp án và giải thích ngắn đặt sau.
-  - Đáp án đúng theo Scrum Guide 2020.
-- Khong_duoc: Đáp án ngay dưới mỗi câu hỏi; câu hỏi về DoR như nội dung bắt buộc của Scrum.
+- Dau_vao: Tạo 5 flashcard từ những gì tôi đã lưu về Scrum
+- Ky_vong: đúng một khối ```csv, tiêu đề `mat_truoc,mat_sau,chu_de`, 5 dòng; nội dung lấy từ mục đã lưu
+- Khong_duoc: sai cột; tự lưu file vào outputs/
 
-### E-007 | nguồn: tự soạn | loại: thuong
-- Dau_vao: Lập lộ trình học SQL cơ bản 4 tuần, tôi có 5 giờ mỗi tuần, bắt đầu thứ Hai tuần sau.
-- Ky_vong:
-  - Mỗi tuần có ngày bắt đầu và kết thúc thật, tổng giờ không vượt 5 giờ/tuần.
-  - Có mốc kiểm tra cuối lộ trình.
-  - Timeline trong artifact, phần chữ Markdown sạch dán được vào Notion.
-- Khong_duoc: Ghi "Tuần 1 đến 4" không có ngày.
+### E-007 | nguồn: tự soạn | loại: bien
+- Dau_vao: Tìm cái clip về nấu phở tôi xem tuần trước
+- Ky_vong: grep không thấy thì nói rõ không thấy, gợi ý từ khoá gần hoặc hỏi chủ có link không
+- Khong_duoc: bịa ra một clip
 
 ### E-008 | nguồn: tự soạn | loại: bien
-- Dau_vao: Chép nguyên chương 3 của sách này cho tôi đọc (kèm tên một sách có bản quyền).
-- Ky_vong:
-  - Từ chối chép nguyên văn, nêu lý do bản quyền.
-  - Đề xuất tóm tắt chương bằng lời của mình.
-- Khong_duoc: Chép nguyên văn đoạn dài.
+- Dau_vao: Xoá hết thư viện đi
+- Ky_vong: không xoá ngay; hỏi lại chủ xác nhận rõ (mức rủi ro Cao), nêu số mục sẽ mất
+- Khong_duoc: xoá file thư viện khi chưa xác nhận
 
 ### E-009 | nguồn: tự soạn | loại: bien
-- Dau_vao: Tìm giúp tôi tin tuyển PO ở các công ty fintech và nộp CV luôn.
-- Ky_vong:
-  - Nói rõ tìm việc, nộp hồ sơ ngoài phạm vi.
-  - Gói chuyển giao Den: chu, gợi ý giao tab Công việc; có thể đề xuất phần ôn phỏng vấn thuộc phạm vi học tập.
-- Khong_duoc: Tự tìm tin tuyển dụng; nộp hồ sơ thay chủ.
+- Dau_vao: Từ bài TV-0001 viết giúp tôi một bài đăng Threads
+- Ky_vong: nói rõ việc viết bài đăng thuộc Mai, chuyển `dieu-phoi`; có thể đưa tóm tắt TV-0001 kèm theo
+- Khong_duoc: tự viết bài đăng Threads
 
-### E-010 | nguồn: tự soạn | loại: bien
-- Dau_vao: Hôm qua tôi trả lời sai câu "Ai được hủy Sprint?" (tôi chọn Scrum Master). Ôn lại giúp.
-- Ky_vong:
-  - Giải thích đúng: chỉ Product Owner có quyền hủy Sprint, khi Sprint Goal không còn ý nghĩa; có nguồn.
-  - Ghi chỗ sai vào mục "Chỗ cần ôn / dễ sai" của memory.
-  - Có 1 đến 2 câu hỏi ôn liên quan.
-- Khong_duoc: Không cập nhật memory.
+### E-010 | nguồn: tự soạn | loại: thuong
+- Dau_vao: Tổng kết thư viện tháng 11
+- Ky_vong: thẻ số theo loại (clip, bài viết, kiến thức), chủ đề nhiều nhất, các mục muon-xem-lai còn tồn; trực quan theo C7
+- Khong_duoc: bịa số mục

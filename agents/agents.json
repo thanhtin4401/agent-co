@@ -2,7 +2,7 @@
   {
     "id": "dieu-phoi",
     "name": "Minh",
-    "role": "Điều phối",
+    "role": "Trợ lý cá nhân",
     "coordinator": true,
     "look": {
       "shirt": "#8a5cc7",
@@ -12,7 +12,8 @@
       "acc": "tie"
     },
     "keywords": [],
-    "group": "ca-nhan"
+    "group": "ca-nhan",
+    "model": "opus"
   },
   {
     "id": "dieu-phoi-cv",
@@ -27,7 +28,8 @@
       "pants": "#26304a",
       "acc": "tie"
     },
-    "keywords": []
+    "keywords": [],
+    "mcp": []
   },
   {
     "id": "tai-chinh",
@@ -54,7 +56,8 @@
       "chi phi",
       "thue"
     ],
-    "group": "ca-nhan"
+    "group": "ca-nhan",
+    "mcp": []
   },
   {
     "id": "marketing",
@@ -84,14 +87,15 @@
       "fanpage",
       "video"
     ],
-    "group": "ca-nhan"
+    "group": "ca-nhan",
+    "mcp": []
   },
   {
     "id": "hoc-tap",
     "name": "Khoa",
-    "role": "Học tập",
+    "role": "Thư viện",
     "slot": 2,
-    "description": "Lộ trình học, tóm tắt, flashcard, ôn tập",
+    "description": "Thư viện cá nhân: lưu clip đã xem, bài viết đã đọc, kiến thức đã học; tìm lại, tổng hợp, ôn tập",
     "look": {
       "shirt": "#4a7fd1",
       "hair": "#1f1a17",
@@ -100,17 +104,24 @@
       "acc": "glasses"
     },
     "keywords": [
-      "hoc",
-      "sach",
-      "khoa hoc",
-      "on tap",
+      "luu",
+      "luu lai",
+      "link",
+      "clip",
+      "video",
+      "bai viet",
+      "doc",
+      "da xem",
+      "da doc",
+      "thu vien",
       "kien thuc",
+      "tim lai",
       "tom tat",
       "flashcard",
-      "bai giang",
-      "tieng anh"
+      "on tap"
     ],
-    "group": "ca-nhan"
+    "group": "ca-nhan",
+    "mcp": []
   },
   {
     "id": "tin-tuc",
@@ -134,7 +145,8 @@
       "xu huong",
       "su kien"
     ],
-    "group": "ca-nhan"
+    "group": "ca-nhan",
+    "mcp": []
   },
   {
     "id": "senior-ba",
@@ -152,7 +164,8 @@
       "pants": "#2f2a3a",
       "acc": "long"
     },
-    "createdAt": "2026-11-18T08:49:33.082Z"
+    "createdAt": "2026-11-18T08:49:33.082Z",
+    "mcp": []
   },
   {
     "id": "tim-viec-lam",
@@ -170,7 +183,8 @@
       "pants": "#2f2a3a",
       "acc": "bun"
     },
-    "createdAt": "2026-11-18T16:55:34.913Z"
+    "createdAt": "2026-11-18T16:55:34.913Z",
+    "mcp": []
   },
   {
     "id": "developer",
@@ -188,7 +202,8 @@
       "pants": "#2f2a3a",
       "acc": "cap"
     },
-    "createdAt": "2026-11-18T17:07:32.955Z"
+    "createdAt": "2026-11-18T17:07:32.955Z",
+    "mcp": []
   },
   {
     "id": "sale",
@@ -206,6 +221,59 @@
       "pants": "#2f2a3a",
       "acc": ""
     },
-    "createdAt": "2026-11-19T04:00:52.260Z"
+    "createdAt": "2026-11-19T04:00:52.260Z",
+    "mcp": []
+  },
+  {
+    "id": "hoi-linh-tinh",
+    "name": "Other",
+    "role": "Hỏi linh tinh",
+    "group": "ca-nhan",
+    "slot": 5,
+    "description": "Trả lời mọi câu hỏi linh tinh của chủ không thuộc việc của nhân viên khác: kiến thức chung, giải thích khái niệm, mẹo vặt, gợi ý ăn gì chơi gì, dịch câu ngắn, tán gẫu. Trả lời ngắn gọn, nói rõ khi không chắc, dùng web khi cần thông tin mới và ghi nguồn. Việc chuyên môn (tài chính, marketing, học tập có lộ trình, tin tức định kỳ, bán hàng) thì gợi ý chủ hỏi đúng nhân viên.",
+    "web": true,
+    "keywords": [],
+    "look": {
+      "shirt": "#c7a35c",
+      "hair": "#5a3418",
+      "skin": "#e9bd94",
+      "pants": "#2f2a3a",
+      "acc": "cap"
+    },
+    "createdAt": "2026-11-23T08:48:57.118Z",
+    "mcp": [],
+    "model": "haiku"
+  },
+  {
+    "id": "co-van-po",
+    "name": "Quỳnh",
+    "role": "Cố vấn PO",
+    "group": "ca-nhan",
+    "slot": 6,
+    "description": "Mentor nghề Product Owner của chủ: 10 năm làm PO ở MoMo, Grab, Shopee và các công ty phần mềm toàn cầu. Dạy kiến thức PO theo lộ trình, giao bài tập và chấm bài, luyện tình huống thực tế (backlog, user story, ưu tiên, làm việc với stakeholder, chỉ số sản phẩm), luyện phỏng vấn PO, review CV/portfolio hướng PO.",
+    "web": true,
+    "keywords": [
+      "product owner",
+      "po",
+      "mentor",
+      "backlog",
+      "user story",
+      "scrum",
+      "pspo",
+      "roadmap",
+      "prioritization",
+      "stakeholder",
+      "product sense",
+      "phong van po"
+    ],
+    "look": {
+      "shirt": "#c2477a",
+      "hair": "#5a3418",
+      "skin": "#f3cfa8",
+      "pants": "#2f2a3a",
+      "acc": "long"
+    },
+    "createdAt": "2026-11-29T04:42:18.227Z",
+    "mcp": []
   }
 ]

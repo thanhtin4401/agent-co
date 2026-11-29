@@ -4,8 +4,24 @@
     {
       "name": "agent-co",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["app/server.js"],
+      "runtimeArgs": [
+        "app/server.js"
+      ],
       "port": 4317
+    },
+    {
+      "name": "clip-preview",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4399",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "agents/dieu-phoi/outputs"
+      ],
+      "port": 4399
     }
   ]
 }

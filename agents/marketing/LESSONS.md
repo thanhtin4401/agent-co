@@ -45,3 +45,15 @@ Mẫu:
 - Sai_gi: Cả 3 bài cùng một format "câu lệnh để ở comment", dễ nhàm.
 - Bai_hoc: Trong một tuần, cùng một trụ cột không lặp một format quá 2 lần; đổi sang kể chuyện, so sánh trước sau, hỏi ý kiến.
 - Thay_doi:
+
+### L-006 | 2026-11-22 | trang_thai: de-xuat
+- Tinh_huong: Caption Threads đi kèm clip "AI phân thân" (22/11), bài chính ~388 + 2 comment dài liệt kê 10 clone.
+- Sai_gi: Chủ thấy hơi dài; clip đã nói chi tiết nên caption lặp lại nội dung.
+- Bai_hoc: Bài đi kèm video thì caption ngắn (khoảng 150 đến 250 ký tự), một punchline, tối đa 1 comment ngắn có câu hỏi; không liệt kê lại nội dung clip.
+- Thay_doi:
+
+### L-007 | 2026-11-22 | trang_thai: de-xuat
+- Tinh_huong: Viết lại caption clip "AI phân thân" thành 2 bản ngắn hài (A, B).
+- Sai_gi: Chủ nhận xét "lời văn chưa cợt nhả lắm": giọng còn hiền, punchline đoán trước được, trộn "mấy bà" với "mấy ông".
+- Bai_hoc: Kênh cần giọng Gen Z lầy, tự trào mạnh: câu ngắn, ngắt dòng nhanh, từ lóng tự nhiên (khum, real, chời ơi, toxic, out trình), punchline lật kèo bất ngờ; gọi người đọc thống nhất một kiểu ("mấy bà").
+- Thay_doi:
