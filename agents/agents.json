@@ -275,5 +275,23 @@
     },
     "createdAt": "2026-11-29T04:42:18.227Z",
     "mcp": []
+  },
+  {
+    "id": "tp-idea-test",
+    "name": "Vy",
+    "role": "Trưởng phòng",
+    "group": "idea-test",
+    "coordinator": true,
+    "description": "Trưởng phòng Idea Test. Test các ý tưởng khởi nghiệp",
+    "web": true,
+    "keywords": [],
+    "look": {
+      "shirt": "#c2477a",
+      "hair": "#d8c08a",
+      "skin": "#f1c9a0",
+      "pants": "#2f2a3a",
+      "acc": "tie"
+    },
+    "createdAt": "2026-11-30T02:46:18.197Z"
   }
 ]

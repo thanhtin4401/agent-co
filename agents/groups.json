@@ -1,0 +1,10 @@
+[
+  {
+    "id": "idea-test",
+    "label": "Idea Test",
+    "coord": "tp-idea-test",
+    "brain": "brain/idea-test",
+    "goal": "Test các ý tưởng khởi nghiệp",
+    "createdAt": "2026-11-30T02:46:18.195Z"
+  }
+]

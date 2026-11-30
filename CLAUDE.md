@@ -22,6 +22,12 @@ Danh sách nhân viên do app quản lý (thêm/xoá trong giao diện), bảng 
 | `sale` | Dũng | giới bán hàng | `agents/sale/` |
 | `hoi-linh-tinh` | Other | Trả lời mọi câu hỏi linh tinh của chủ không thuộc việc của nhân viên khác: kiến thức chung | `agents/hoi-linh-tinh/` |
 | `co-van-po` | Quỳnh | Mentor nghề Product Owner của chủ: 10 năm làm PO ở MoMo, Grab, Shopee và các công ty phần  | `agents/co-van-po/` |
+
+**Phòng Idea Test** (trưởng phòng: Vy `tp-idea-test`, bộ não: `brain/idea-test/`)
+
+| Subagent | Tên | Phụ trách | Thư mục |
+|---|---|---|---|
+| (chưa có) | | | |
 <!-- AGENTS:END -->
 
 ## Khung agent chuẩn (`agents/`)

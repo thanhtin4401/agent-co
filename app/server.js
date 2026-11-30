@@ -32,12 +32,18 @@ const GROUPS = {
   'ca-nhan':   { label: 'Cá nhân',   coord: 'dieu-phoi',    brain: 'brain/ca-nhan' },
   'cong-viec': { label: 'Công việc', coord: 'dieu-phoi-cv', brain: 'brain/cong-viec' },
 };
+// Phòng ban chủ tự tạo trong app (agents/groups.json): mỗi phòng có trưởng phòng và bộ não riêng brain/<phòng>/.
+const GROUPS_FILE = path.join(ROOT, 'agents', 'groups.json');
+const BUILTIN_GROUPS = Object.keys(GROUPS);
+try { for (const g of JSON.parse(fs.readFileSync(GROUPS_FILE, 'utf8'))) if (g && g.id && !GROUPS[g.id]) GROUPS[g.id] = { ...g, custom: true }; } catch {}
+const saveGroups = () => fs.writeFileSync(GROUPS_FILE, JSON.stringify(Object.entries(GROUPS).filter(([, g]) => g.custom).map(([id, { custom, ...g }]) => ({ id, ...g })), null, 2));
 const groupOf = a => (a && GROUPS[a.group]) ? a.group : 'ca-nhan';
 // Bản chỉ một tab: app chỉ hiện và cho dùng tab đó. Mặc định chỉ tab Cá nhân (tab Công việc đã tách sang bộ agent riêng, ẩn đi).
-// AGENTCO_ONLY=cong-viec: bản công ty. AGENTCO_ONLY=all: hiện lại cả hai tab.
+// AGENTCO_ONLY=cong-viec: bản công ty. AGENTCO_ONLY=all: hiện lại cả hai tab. Phòng ban tự tạo luôn hiện.
 const ONLY_ENV = process.env.AGENTCO_ONLY || 'ca-nhan';
-const ONLY = GROUPS[ONLY_ENV] ? ONLY_ENV : null;
-const inTabs = g => !ONLY || g === ONLY;
+const ONLY = BUILTIN_GROUPS.includes(ONLY_ENV) ? ONLY_ENV : null;
+const inTabs = g => !ONLY || g === ONLY || !!(GROUPS[g] && GROUPS[g].custom);
+const COORD_TOOLS = [...BASE_TOOLS, OFFICE_TOOL, 'Agent', 'Task', ...WEB_TOOLS];
 const COORD = { id: 'dieu-phoi', name: 'Minh', role: 'Trợ lý cá nhân', coordinator: true, group: 'ca-nhan',
   look: { shirt: '#8a5cc7', hair: '#2b1d14', skin: '#f1c9a0', pants: '#2f2a3a', acc: 'tie' }, keywords: [] };
 const COORD_CV = { id: 'dieu-phoi-cv', name: 'Hải', role: 'Điều phối', coordinator: true, group: 'cong-viec',
@@ -76,7 +82,6 @@ function loadAgents() {
     migrated = true;
   }
   for (const a of list) if (!GROUPS[a.group]) { a.group = 'ca-nhan'; migrated = true; }
-  const COORD_TOOLS = [...BASE_TOOLS, OFFICE_TOOL, 'Agent', 'Task', ...WEB_TOOLS];
   AGENTS = list.map(a => a.id === COORD.id ? { ...a, coordinator: true, agent: null, tools: COORD_TOOLS }   // Minh = CLAUDE.md
     : a.coordinator ? { ...a, coordinator: true, agent: a.id, tools: COORD_TOOLS }                          // Hải = .claude/agents/dieu-phoi-cv.md
     : { ...a, agent: a.id, tools: readTools(a.id) });
@@ -519,7 +524,7 @@ function buildAgentPrompt(a) {
   const parsed = readAgentMd(a.id), cons = readText(path.join(SHARED, 'CONSTITUTION.md'));
   if (!parsed || !cons) return false;
   const { meta, body } = parsed;
-  const g = GROUPS[groupOf(a)], other = Object.values(GROUPS).find(x => x !== g);
+  const g = GROUPS[groupOf(a)], others = Object.values(GROUPS).filter(x => x !== g).map(x => `\`${x.brain}/\``).join(', ');
   const tools = a.coordinator ? a.tools.join(', ') : (meta.cong_cu || BASE_TOOLS.join(', '));
   a.mcp = String(meta.mcp || '').split(',').map(x => x.trim()).filter(Boolean);
   const fmTools = [tools, ...a.mcp.map(mcpRule)].join(', ');
@@ -533,7 +538,7 @@ model: ${modelOf(a)}` : ''}
 <!-- File SINH TỰ ĐỘNG bởi app từ agents/_shared/CONSTITUTION.md + agents/${a.id}/AGENT.md. Sửa AGENT.md, đừng sửa file này. -->
 
 Bạn là **${meta.ten || a.name}** (\`${a.id}\`), ${lc(meta.vai || a.role)} tab ${g.label} của Agent Co. AGENT.md phiên bản ${meta.phien_ban || '?'}, cấp độ ${meta.cap_do || '?'}.
-Thông số cho quy định chung: \`<id>\` = \`${a.id}\`, \`<bo-nao>\` = \`${g.brain}\`. Bộ não tab kia \`${other.brain}/\`: không bao giờ đọc.
+Thông số cho quy định chung: \`<id>\` = \`${a.id}\`, \`<bo-nao>\` = \`${g.brain}\`. Bộ não các tab và phòng khác (${others}): không bao giờ đọc.
 
 ${cons.trim()}
 
@@ -686,7 +691,7 @@ function syncClaudeMd() {
   if (md != null) {
     const coordName = g => (byId[GROUPS[g].coord] || {}).name || GROUPS[g].coord;
     const block = `<!-- AGENTS:START (tự động cập nhật bởi app, đừng sửa tay) -->\n` +
-      Object.entries(GROUPS).filter(([g]) => inTabs(g)).map(([g, G]) => `**Tab ${G.label}** (${g === 'ca-nhan' ? 'trợ lý cá nhân' : 'điều phối'}: ${coordName(g)} \`${G.coord}\`, bộ não: \`${G.brain}/\`)\n\n${teamTable(g)}`).join('\n\n') +
+      Object.entries(GROUPS).filter(([g]) => inTabs(g)).map(([g, G]) => `**${G.custom ? 'Phòng' : 'Tab'} ${G.label}** (${g === 'ca-nhan' ? 'trợ lý cá nhân' : G.custom ? 'trưởng phòng' : 'điều phối'}: ${coordName(g)} \`${G.coord}\`, bộ não: \`${G.brain}/\`)\n\n${teamTable(g)}`).join('\n\n') +
       `\n<!-- AGENTS:END -->`;
     if (/<!-- AGENTS:START[\s\S]*?<!-- AGENTS:END -->/.test(md)) md = md.replace(/<!-- AGENTS:START[\s\S]*?<!-- AGENTS:END -->/, block);
     else md = md.replace(/\| Subagent[^\n]*\n\|[-| ]+\|\n(?:\|[^\n]*\|\n?)+/, block + '\n');
@@ -743,6 +748,108 @@ function createAgent(b) {
   buildAgentPrompt(entry);   // sinh .claude/agents/<id>.md từ CONSTITUTION + AGENT.md
   saveRegistry(); syncClaudeMd();
   return a;
+}
+
+// Phòng ban mới: bộ não brain/<phòng>/, trưởng phòng (agent điều phối có file vai riêng như Hải), tab riêng trong app.
+function createGroup(b) {
+  const label = String(b.label || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+  const goal = String(b.goal || '').trim().replace(/\s+/g, ' ').slice(0, 600);
+  const lead = String(b.lead || '').trim().slice(0, 30);
+  if (!label || !goal || !lead) throw Object.assign(new Error('Cần nhập tên phòng, mục tiêu của phòng và tên trưởng phòng.'), { code: 400 });
+  if (Object.values(GROUPS).some(g => g.label.toLowerCase() === label.toLowerCase())) throw Object.assign(new Error(`Đã có phòng "${label}".`), { code: 409 });
+  let base = slug(label) || 'phong', gid = base, n = 2;
+  const busy = id => GROUPS[id] || fs.existsSync(path.join(ROOT, 'brain', id)) || ['_shared', '_archive'].includes(id);
+  while (busy(gid)) gid = `${base}-${n++}`;
+  let cid = `tp-${gid}`; n = 2;
+  while (byId[cid] || fs.existsSync(path.join(ROOT, 'agents', cid))) cid = `tp-${gid}-${n++}`;
+  const brain = `brain/${gid}`, day = now().slice(0, 10);
+  GROUPS[gid] = { label, coord: cid, brain, goal, createdAt: now(), custom: true };
+
+  // bộ não của phòng
+  const bdir = path.join(ROOT, brain);
+  fs.mkdirSync(path.join(bdir, 'staging'), { recursive: true });
+  fs.writeFileSync(path.join(bdir, 'README.md'), `# Bộ não phòng ${label}\n\nMục tiêu của phòng: ${goal}\n\n- \`canon.md\`: tri thức đã kiểm chứng. Mọi agent trong phòng đọc trước khi làm việc. Chỉ chủ, hoặc trưởng phòng ${lead} (\`${cid}\`) sau khi chủ duyệt, được sửa.\n- \`staging/<agent>.md\`: bài học thô agent tự ghi khi làm việc, mỗi agent chỉ ghi file của mình.\n- \`staging/_da-xu-ly.md\`: lưu vết các dòng đã duyệt / đã bỏ.\n\nTách biệt: agent phòng này không đọc bộ não hay thư mục agent của tab và phòng khác, và ngược lại.\n`);
+  fs.writeFileSync(path.join(bdir, 'canon.md'), `# Canon: phòng ${label}\n\nTri thức đã kiểm chứng của phòng. Chưa có mục nào (tạo ${day}).\n`);
+  fs.writeFileSync(path.join(bdir, 'staging', '_da-xu-ly.md'), `# Đã xử lý\n\nLưu vết các dòng staging đã duyệt hoặc đã bỏ.\n`);
+
+  // trưởng phòng
+  const a = { id: cid, name: lead, role: 'Trưởng phòng', group: gid, coordinator: true, description: `Trưởng phòng ${label}. ${goal}`, web: true, keywords: [],
+    look: { shirt: /^#[0-9a-f]{6}$/i.test(b.color || '') ? b.color : '#c2477a', hair: pickR(HAIRS), skin: pickR(SKINS), pants: '#2f2a3a', acc: 'tie' }, createdAt: now() };
+  const dir = path.join(ROOT, 'agents', cid);
+  for (const sub of ['knowledge', 'outputs']) fs.mkdirSync(path.join(dir, sub), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'knowledge', 'README.md'), `# Kho kiến thức: ${lead}, trưởng phòng ${label}\n\nBỏ vào đây tài liệu chủ cung cấp cho phòng. Không để mật khẩu, API key, số tài khoản hay giấy tờ tùy thân.\n`);
+  fs.writeFileSync(path.join(dir, 'memory.md'), `# Memory: ${lead}, trưởng phòng ${label}\n\nGiữ ngắn gọn; dài quá 150 dòng thì tóm gọn phần cũ.\n\n## Đang làm dở\n- (chưa có)\n\n## Quyết định đã chốt\n- (chưa có)\n\n## Nhật ký\n- ${day}: Mở phòng ${label}.\n`);
+  fs.writeFileSync(path.join(dir, 'handoff-log.md'), `# Nhật ký giao việc: phòng ${label}\n\n| Ngày | Giao cho | Việc | Kết quả |\n|---|---|---|---|\n`);
+  const files = newAgentFiles(a, true);
+  files['AGENT.md'] = `---
+id: ${cid}
+ten: ${lead}
+vai: Trưởng phòng
+tab: ${gid}
+mo_ta: Trưởng phòng ${label}. ${goal}
+phien_ban: 1.0.0
+cap_do: 1
+phu_trach: Chủ
+trang_thai: thu-nghiem   # thu-nghiem | dang-chay | tam-dung
+ke_thua: _shared/CONSTITUTION.md v${constitutionVer(readText(path.join(SHARED, 'CONSTITUTION.md')))}
+cong_cu: ${COORD_TOOLS.join(', ')}
+chuyen_giao_toi: chu
+---
+# Vai trò
+${lead} là trưởng phòng **${label}** của Agent Co. ${lead} **không phải Minh**: bỏ qua phần vai "Minh" trong CLAUDE.md. Mục tiêu của phòng (chủ đặt ${day}): ${goal}
+
+${lead} nhận việc từ chủ, tự làm việc ngắn, chia việc cho nhân viên trong phòng, tổng hợp kết quả và giữ cho phòng tốt dần lên.
+
+## Đội của bạn
+
+<!-- TEAM:START (tự động cập nhật bởi app, đừng sửa tay) -->
+${teamTable(gid)}
+<!-- TEAM:END -->
+
+# Phạm vi
+- Được làm: việc đúng mục tiêu phòng; giao việc cho nhân viên trong bảng trên bằng công cụ Agent (subagent_type = cột Subagent); tổng hợp; tra web khi cần thông tin mới (ghi nguồn); vận hành vòng duyệt kiến thức, bài học và evals của phòng.
+- Được đọc thêm: \`${brain}/\`, thư mục các nhân viên trong phòng.
+- Được ghi thêm: \`agents/${cid}/memory.md\`, \`agents/${cid}/handoff-log.md\`; sau khi chủ duyệt: \`${brain}/canon.md\`, \`${brain}/staging/*.md\`, AGENT.md, CHANGELOG.md, LESSONS.md, evals/ của nhân viên trong phòng.
+- Không được làm (chuyển giao cho ai): việc ngoài mục tiêu phòng; việc đời sống cá nhân (gợi ý chủ hỏi Minh); bộ não và thư mục agent của tab hay phòng khác. Gặp các việc đó thì trả về \`chu\`.
+
+# Đầu vào
+Tin nhắn của chủ trong app (chat, task, lịch định kỳ), có thể kèm tệp trong \`agents/${cid}/chat-files/\`. Lệnh vòng cải tiến: "duyệt kiến thức", "duyệt bài học", "chạy evals <id>", "lên cấp <id>".
+
+# Quy trình riêng
+1. Phòng chưa có nhân viên phù hợp, hoặc việc ngắn: tự làm. Khi một loại việc lặp lại, gợi ý chủ tuyển nhân viên (tên, vai, mô tả một câu) bằng nút "+ Thêm" trong phòng.
+2. Giao việc: lời giao là gói chuyển giao đủ trường theo \`agents/_shared/HANDOFF.md\`; ghi một dòng vào \`agents/${cid}/handoff-log.md\`. Việc cần nhiều người: giao song song rồi tổng hợp.
+3. Tổng hợp: gộp kết quả của nhân viên thành một khung trực quan chung, kết luận ở dòng đầu, nêu giả định và điểm chưa chắc.
+4. Vòng cải tiến (phạm vi phòng): duyệt kiến thức từ \`${brain}/staging/\` vào canon sau khi chủ duyệt; duyệt bài học trong LESSONS.md của đội; chạy evals.
+
+# Quy tắc riêng
+- R1: Không bịa số liệu, nguồn hay trải nghiệm; giả định ghi rõ là giả định. (lý do: C2 trung thực)
+- R2: Không tự liên hệ người thật, gửi tin, đăng bài, đăng ký hay tiêu tiền thay chủ; chỉ soạn nháp để chủ tự làm. (lý do: an toàn)
+
+# Tiêu chí hoàn thành
+Kết quả đạt khi: trả lời đúng điều chủ hỏi, bám mục tiêu phòng, số liệu có nguồn hoặc ghi rõ giả định, tuân thủ C7.
+
+# Định dạng đầu ra
+Dòng đầu: một câu kết luận. Sau đó: khối trực quan (số liệu, so sánh, các bước), gạch đầu dòng ngắn. Cuối: giả định, rủi ro, bước tiếp theo đề xuất.
+
+# Giới hạn
+Tối đa 30 bước công cụ, 15 phút mỗi lượt.
+
+# Ví dụ
+**Tốt:** kết luận ngay dòng đầu, có nguồn, nêu rõ giả định, đề xuất bước tiếp theo cụ thể.
+
+**Cần tránh:** trả lời dài dòng, bịa số liệu thị trường, tự gửi tin cho người thật.
+
+# Ngoại lệ so với quy định chung
+Không.
+`;
+  for (const [rel, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), text);
+  }
+  AGENTS.push({ ...a, agent: cid, tools: COORD_TOOLS });
+  byId = Object.fromEntries(AGENTS.map(x => [x.id, x]));
+  saveGroups(); saveRegistry(); syncClaudeMd();
+  return { id: gid, label, coord: cid, brain };
 }
 
 function removeAgent(id) {
@@ -918,7 +1025,16 @@ function parseCheckins(md) {
 const atTime = (hhmm, d = new Date()) => { const [h, m] = hhmm.split(':').map(Number); const t = new Date(d); t.setHours(h, m, 0, 0); return t.getTime(); };
 // Thông báo Windows (toast). Chuỗi đi qua biến môi trường, script mã hoá base64: không lo ký tự đặc biệt.
 function toast(title, body) {
-  if (process.platform !== 'win32' || process.env.AGENTCO_NO_TOAST) return;
+  if (process.env.AGENTCO_NO_TOAST) return;
+  if (process.platform === 'darwin') {   // macOS: thông báo góc màn hình qua AppleScript, chữ truyền bằng tham số nên không lo ký tự lạ
+    try {
+      const ch = spawn('osascript', ['-e', 'on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv) sound name "Glass"\nend run',
+        String(title).slice(0, 120), String(body).slice(0, 240)], { stdio: 'ignore' });
+      ch.on('error', e => console.error('toast', e.message));
+    } catch (e) { console.error('toast', e.message); }
+    return;
+  }
+  if (process.platform !== 'win32') return;
   const ps = [
     '[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null',
     '[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null',
@@ -1445,7 +1561,7 @@ const server = http.createServer(async (req, res) => {
         chatting: chats[a.id].messages.some(m => m.pending),
         context: chats[a.id].context || null, mcp: mcpOf(a), model: modelOf(a),
       }));
-      return send(res, 200, { agents, only: ONLY, mcp: { bad: mcpBad(), at: MCP.at }, groups: Object.fromEntries(Object.entries(GROUPS).filter(([k]) => inTabs(k)).map(([k, g]) => [k, { label: g.label, coord: g.coord }])), tasks: [...tasks].reverse().map(({ wfInput, ...t }) => t), wfRuns: wfRuns.filter(r => r.status === 'running').map(r => ({ id: r.id, name: r.name, group: r.group })), claude: { found: !!CLAUDE, bin: CLAUDE, authError, auth: authView() }, notifs: notifs.slice(-40).reverse(), unread: notifs.filter(n => !n.read).length, parallel: MAX_PARALLEL, maxAgents: MAX_SLOTS, usage: usageSummary() });
+      return send(res, 200, { agents, only: ONLY, mcp: { bad: mcpBad(), at: MCP.at }, groups: Object.fromEntries(Object.entries(GROUPS).filter(([k]) => inTabs(k)).map(([k, g]) => [k, { label: g.label, coord: g.coord, custom: !!g.custom }])), tasks: [...tasks].reverse().map(({ wfInput, ...t }) => t), wfRuns: wfRuns.filter(r => r.status === 'running').map(r => ({ id: r.id, name: r.name, group: r.group })), claude: { found: !!CLAUDE, bin: CLAUDE, authError, auth: authView() }, notifs: notifs.slice(-40).reverse(), unread: notifs.filter(n => !n.read).length, parallel: MAX_PARALLEL, maxAgents: MAX_SLOTS, usage: usageSummary() });
     }
     if (p === '/api/notifications/read' && req.method === 'POST') {
       const b = await body(req); readNotif(b.id === 'all' ? 'all' : Number(b.id)); return send(res, 200, { ok: true });
@@ -1474,6 +1590,10 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/agents' && req.method === 'POST') {
       try { return send(res, 201, createAgent(await body(req))); }
+      catch (e) { return send(res, e.code || 500, { error: e.message }); }
+    }
+    if (p === '/api/groups' && req.method === 'POST') {
+      try { return send(res, 201, createGroup(await body(req))); }
       catch (e) { return send(res, e.code || 500, { error: e.message }); }
     }
     let ma;

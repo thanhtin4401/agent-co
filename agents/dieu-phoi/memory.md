@@ -31,6 +31,8 @@ Agent tự cập nhật file này sau mỗi lần làm việc. Giữ ngắn gọ
 
 ## Nhật ký
 - 2026-11-29: chủ cho danh sách thói quen (làm 9h-18h T2-T6; thực phẩm, gym/chạy bộ, chi tiêu, tiếng Anh chuyên môn, học PO, đăng Threads). Đã lập `thoi-quen.md`, sổ nhắc lặp, 4 mốc tự ghé. Giờ nhắc đang tạm, cần chủ chốt dần.
+- 2026-11-30: Bản tin sáng T2. 5 thói quen ngày 29/11 chưa thấy báo xong (giữ ngày). Lịch Tín 09:40 vẫn chưa có trong schedules.json.
+- 2026-11-30: Ghé trưa. Chưa thấy chủ báo uống thực phẩm; nhắc duyệt Threads 14:45.
 - 2026-11-17: Khởi tạo agent.
 - 2026-11-17: Thêm âm thanh 8-bit (bật/tắt, phím M) vào app. Nạp tài liệu "5 bước đưa AI vào công việc" vào `agents/hoc-tap/knowledge/`. Claude Code của app chưa đăng nhập được (đang chờ người dùng xác nhận trên trình duyệt).
 - 2026-11-18: Cấp web cho mọi agent; thêm nút Kết nối Claude, quản lý nhân sự (xoá phải xác nhận + gõ tên), nhạc nền, tâm trạng theo context 200k. Dựng mẫu Threads cho Mai.
