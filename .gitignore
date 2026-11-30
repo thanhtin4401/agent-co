@@ -10,3 +10,10 @@ node_modules/
 Thumbs.db
 desktop.ini
 *.log
+
+# Lịch sử chat của từng agent (riêng tư)
+agents/*/chat.json
+agents/_archive/
+
+# Tệp đính kèm trong chat (riêng tư)
+agents/*/chat-files/

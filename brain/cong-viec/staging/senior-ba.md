@@ -1,0 +1,2 @@
+- 2026-11-19 | bao-gia | Chưa có đơn giá giờ công chuẩn trong canon/knowledge; mọi báo giá đang phải dùng đơn giá đề xuất chờ chủ xác nhận, nên chốt một đơn giá chuẩn | nguồn: KH-001 chặng 3
+- 2026-11-19 | hosting | Shared hosting WordPress gói nhỏ ở VN (AZDIGI) giá gốc khoảng 45.000 đến 199.000đ/tháng chưa VAT, tức khoảng 0,5 đến 2,4 triệu/năm; giá khuyến mãi năm đầu thấp hơn giá gia hạn | nguồn: KH-001 chặng 3, azdigi.com/wordpress-hosting

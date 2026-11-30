@@ -1,0 +1,1 @@
+- 2026-11-18 | chu-de-quan-tam | Chủ muốn nhận bản tin giá vàng (trong nước, thế giới), tin kinh tế ảnh hưởng giá vàng và lãi suất ngân hàng lúc 9h40 sáng thứ 2 đến thứ 6, viết ngắn gọn, nhiều link bài báo để tự đọc thêm | nguồn: chat

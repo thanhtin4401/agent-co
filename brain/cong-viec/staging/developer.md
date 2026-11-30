@@ -1,0 +1,2 @@
+- 2026-11-19 | boi-canh-chu | Chủ làm dịch vụ customization trên nền tảng vé SecuTix (ELCA): document template, seat map 2D/3D, ticket shop, config; xử lý case qua portal elcamcp, có RCA, PP rồi PROD, nhập giờ trên Vertec | nguồn: chat
+- 2026-11-19 | muc-tieu-chu | Mục tiêu nghề nghiệp của chủ: lên Engineer, đề xuất tiến cấp vào T9 năm sau; cần luyện estimate, viết RCA/email cho onsite, tài liệu nội bộ | nguồn: chat

@@ -1,0 +1,4 @@
+- 2026-11-18 | threads-lich-dang | Chủ lên lịch Threads bằng Chrome extension nhập file JSON (mảng bài: stt, content, comments ngăn bằng "\n---\n", topic, scheduledAt "dd/mm/yyyy hh:mm" giờ VN); khi chủ chốt lịch đăng thì xuất kèm file JSON này | nguồn: chat
+- 2026-11-19 | trinh-bay-file | Khi câu trả lời có file tải về được (json, csv, xlsx, docx...), chủ muốn đánh dấu nổi bật màu xanh, gom ở mục riêng đầu câu trả lời: "🟦 📥 FILE TẢI VỀ", mỗi file một dòng kèm loại file và đường dẫn trong backtick | nguồn: chat
+- 2026-11-19 | muc-tieu-chu | Chủ xây thương hiệu cá nhân "Tín Văn Phòng" trên Threads, Instagram, TikTok với mục tiêu kiếm tiền từ affiliate và booking nhãn hàng (thu nhập phụ có thể phát sinh từ 2027) | nguồn: chat
+- 2026-11-21 | van-phong-chu | Sửa caption của chủ: chỉ sửa chính tả, dấu câu, vài từ cho gần gũi; giữ gần nguyên bản, không viết lại thành bài mới | nguồn: chat

@@ -1,4 +1,4 @@
-# Kho kiến thức: Minh — Điều phối
+# Kho kiến thức: Minh, trợ lý cá nhân
 
 Bỏ vào thư mục này tài liệu chuyên môn cho agent. Nên dùng .md, .txt hoặc .csv.
 
